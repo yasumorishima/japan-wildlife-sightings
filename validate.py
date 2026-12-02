@@ -112,7 +112,7 @@ def main() -> int:
                 print(f"警告: 取得できず前回の {s['reused_previous']} 件を据え置き{since}: "
                       f"{s['id']} {s['error'][:100]}")
                 if days is not None and days >= STALE_DAYS:
-                    stale.append(f"{s['id']}: {days} 日（最後に取れたのは {s.get('last_success_at') or '記録なし'}）")
+                    stale.append(f"{s['id']}: {days} 日（最後に取れたのは {s.get('last_success_at') or '記録を始める前'}）")
             else:
                 warned += 1
                 print(f"警告: 取得できなかった出典（収録対象外）: {s['id']} {s['error'][:120]}")
