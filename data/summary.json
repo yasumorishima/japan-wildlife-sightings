@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T01:15:10.118898+09:00",
-  "records_published": 56713,
+  "generated_at": "2026-12-04T05:37:48.015405+09:00",
+  "records_published": 56724,
   "sources": [
     {
       "id": "akita-kumadas",
@@ -28,7 +28,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "kyoto-bear",
@@ -54,7 +54,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "niigata-bear",
@@ -83,7 +83,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "gunma-bear",
@@ -91,28 +91,28 @@
       "adapter": "arcgis",
       "license": "unknown",
       "redistribute": false,
-      "records": 1892,
-      "with_coords": 1892,
-      "with_date": 1892,
+      "records": 1893,
+      "with_coords": 1893,
+      "with_date": 1893,
       "date_min": "2024-04-02",
       "date_max": "2026-12-02",
       "species": [
         "tsukinowaguma"
       ],
-      "fetched_rows": 1892,
+      "fetched_rows": 1893,
       "fetched_urls": [
         {
           "url": "https://services7.arcgis.com/DkC6f6v0YUQX0rke/arcgis/rest/services/survey123_a77f33a9b9f649cfada5c7983c67874b_results/FeatureServer/0",
-          "last_modified": "Wed, 02 Dec 2026 09:19:07 GMT"
+          "last_modified": "Thu, 03 Dec 2026 00:13:19 GMT"
         },
         {
           "url": "https://services7.arcgis.com/DkC6f6v0YUQX0rke/arcgis/rest/services/survey123_a77f33a9b9f649cfada5c7983c67874b_results/FeatureServer/0/query",
-          "last_modified": "Wed, 02 Dec 2026 09:19:07 GMT"
+          "last_modified": "Thu, 03 Dec 2026 00:13:19 GMT"
         }
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "saitama-bear",
@@ -141,7 +141,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "yamagata-kemonote",
@@ -171,7 +171,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "ishikawa-bear",
@@ -196,7 +196,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "miyagi-bear",
@@ -223,7 +223,7 @@
       "unparsed": {
         "date": 3
       },
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "shizuoka-bear-r7",
@@ -248,7 +248,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "shizuoka-bear-r8",
@@ -273,7 +273,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "noboribetsu-bear",
@@ -302,7 +302,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "muroran-bear",
@@ -331,7 +331,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "toyama-kumappu",
@@ -360,7 +360,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "mie-bear",
@@ -389,7 +389,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "okaya-bear",
@@ -397,11 +397,11 @@
       "adapter": "arcgis",
       "license": "unknown",
       "redistribute": false,
-      "records": 285,
-      "with_coords": 285,
-      "with_date": 285,
+      "records": 286,
+      "with_coords": 286,
+      "with_date": 286,
       "date_min": "2024-01-12",
-      "date_max": "2026-11-30",
+      "date_max": "2026-12-03",
       "species": [
         "inoshishi",
         "kamoshika",
@@ -410,20 +410,20 @@
         "tsukinowaguma",
         "unknown"
       ],
-      "fetched_rows": 285,
+      "fetched_rows": 286,
       "fetched_urls": [
         {
           "url": "https://services1.arcgis.com/4GMefrLcjv8z16wh/arcgis/rest/services/choujyumokugeki_publicview/FeatureServer/0",
-          "last_modified": "Tue, 01 Dec 2026 06:35:32 GMT"
+          "last_modified": "Thu, 03 Dec 2026 05:12:42 GMT"
         },
         {
           "url": "https://services1.arcgis.com/4GMefrLcjv8z16wh/arcgis/rest/services/choujyumokugeki_publicview/FeatureServer/0/query",
-          "last_modified": "Tue, 01 Dec 2026 06:35:33 GMT"
+          "last_modified": "Thu, 03 Dec 2026 05:12:43 GMT"
         }
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "fukushima-bear",
@@ -452,7 +452,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "niigata-bear-2017-2024",
@@ -481,7 +481,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "ishikari-higuma",
@@ -512,7 +512,7 @@
       "unparsed": {
         "date": 1
       },
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "nagano-bear-pdf",
@@ -814,7 +814,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "yamanashi-bear-pdf",
@@ -822,24 +822,24 @@
       "adapter": "pdf_bbox",
       "license": "unknown",
       "redistribute": false,
-      "records": 2208,
+      "records": 2209,
       "with_coords": 0,
-      "with_date": 2208,
+      "with_date": 2209,
       "date_min": "2016-04-20",
-      "date_max": "2026-11-30",
+      "date_max": "2026-12-02",
       "species": [
         "tsukinowaguma"
       ],
-      "fetched_rows": 2208,
+      "fetched_rows": 2209,
       "fetched_urls": [
         {
           "url": "https://www.pref.yamanashi.jp/shizen/kuma2.html",
-          "last_modified": "Wed, 02 Dec 2026 08:00:16 GMT"
+          "last_modified": "Thu, 03 Dec 2026 09:00:09 GMT"
         },
         {
-          "url": "https://www.pref.yamanashi.jp/documents/61009/20261202kumamokugeki.pdf",
-          "last_modified": "Wed, 02 Dec 2026 08:00:16 GMT",
-          "sha256": "6a9c8c2e6b82651ab3a39f93d1fb29e80508412ec9682d80de0ef7e794e14ecc"
+          "url": "https://www.pref.yamanashi.jp/documents/61009/20261203kumamokugeki.pdf",
+          "last_modified": "Thu, 03 Dec 2026 09:00:08 GMT",
+          "sha256": "f9dfb9987d283641bdf04b1f050ec05436dcfac21995c0af1973100e65aedc71"
         },
         {
           "url": "https://www.pref.yamanashi.jp/documents/61009/h28_mokugeki.pdf",
@@ -894,9 +894,9 @@
       ],
       "pdf_files": [
         {
-          "url": "https://www.pref.yamanashi.jp/documents/61009/20261202kumamokugeki.pdf",
-          "expected": 384,
-          "rows": 384,
+          "url": "https://www.pref.yamanashi.jp/documents/61009/20261203kumamokugeki.pdf",
+          "expected": 385,
+          "rows": 385,
           "status": "ok"
         },
         {
@@ -962,7 +962,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "yamanashi-bear-ckan",
@@ -970,15 +970,15 @@
       "adapter": "ckan",
       "license": "CC-BY-4.0",
       "redistribute": true,
-      "records": 1575,
-      "with_coords": 1557,
-      "with_date": 1575,
+      "records": 1579,
+      "with_coords": 1559,
+      "with_date": 1579,
       "date_min": "2020-04-01",
-      "date_max": "2026-11-02",
+      "date_max": "2026-11-03",
       "species": [
         "tsukinowaguma"
       ],
-      "fetched_rows": 1575,
+      "fetched_rows": 1579,
       "fetched_urls": [
         {
           "url": "https://catalog.dataplatform-yamanashi.jp/api/3/action/package_search"
@@ -1015,15 +1015,15 @@
         },
         {
           "url": "https://catalog.dataplatform-yamanashi.jp/dataset/bed5301d-75b2-4976-8687-2b2721ae143a/resource/89d2478e-e29e-46e3-9ad3-19bf44822d4d/download/2026kumadata.csv",
-          "last_modified": "Wed, 02 Dec 2026 06:56:16 GMT",
-          "sha256": "9401f1851338e527926b05c2fd4f25b408e502650bafc9ed6f9936d9a46ac634"
+          "last_modified": "Thu, 03 Dec 2026 07:26:58 GMT",
+          "sha256": "c21f32fb5b7ed85e06436a0413ed6d1214f0bac0362a28bfddbf57bbe4fcbcce"
         }
       ],
       "dropped": {},
       "unparsed": {
         "coords_out_of_range": 3
       },
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "kamisunagawa-higuma",
@@ -1045,7 +1045,7 @@
           "url": "https://data.bodik.jp/api/3/action/package_search"
         },
         {
-          "url": "https://data.bodik.jp/ja/dataset/cee9b80f-f75d-4392-ab76-b01521f90d51/resource/73ac09d6-901d-470c-884c-1baf0640f973/download/014257_r8bear_map.csv",
+          "url": "https://data.bodik.jp/dataset/cee9b80f-f75d-4392-ab76-b01521f90d51/resource/73ac09d6-901d-470c-884c-1baf0640f973/download/014257_r8bear_map.csv",
           "last_modified": "Mon, 14 Sep 2026 06:39:41 GMT",
           "sha256": "915b493f5341f282d3ec6ba113c22a7448575f55976feb5f902b1e5ab7b01001"
         },
@@ -1062,7 +1062,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "yamaguchi-bear",
@@ -1111,7 +1111,7 @@
         "coords_out_of_range": 265,
         "date": 1
       },
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "sapporo-higuma",
@@ -1180,7 +1180,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "ishikawa-bear-ckan",
@@ -1341,7 +1341,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "fukuoka-choju",
@@ -1375,7 +1375,7 @@
       "unparsed": {
         "coords_out_of_range": 1
       },
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "aizuwakamatsu-choju",
@@ -1408,7 +1408,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "tsuru-bear",
@@ -1437,7 +1437,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "tokyo-bear",
@@ -1466,7 +1466,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "sendai-bear",
@@ -1474,7 +1474,7 @@
       "adapter": "csv",
       "license": "CC-BY",
       "redistribute": true,
-      "error": "ConnectTimeout: HTTPSConnectionPool(host='www2.wagmap.jp', port=443): Max retries exceeded with url: /sendaicity/sendaicity/opendatafile/map_331/CSV/opendata_20123.csv (Caused by ConnectTimeoutError(<HTTPSConnection(host='www2.wagmap.jp', port=443) at 0x752b8c4d3b90>, 'Connection to www2.wagmap.jp timed out. (connect timeout=60)'))",
+      "error": "ConnectTimeout: HTTPSConnectionPool(host='www2.wagmap.jp', port=443): Max retries exceeded with url: /sendaicity/sendaicity/opendatafile/map_331/CSV/opendata_20123.csv (Caused by ConnectTimeoutError(<HTTPSConnection(host='www2.wagmap.jp', port=443) at 0x79852a7f45d0>, 'Connection to www2.wagmap.jp timed out. (connect timeout=60)'))",
       "fetched_urls": [],
       "dropped": {},
       "unparsed": {},
@@ -1495,31 +1495,31 @@
       "adapter": "xlsx",
       "license": "other",
       "redistribute": true,
-      "records": 1467,
+      "records": 1474,
       "with_coords": 0,
-      "with_date": 1467,
+      "with_date": 1474,
       "date_min": "2026-04-01",
-      "date_max": "2026-12-01",
+      "date_max": "2026-12-02",
       "species": [
         "tsukinowaguma"
       ],
-      "fetched_rows": 1469,
+      "fetched_rows": 1476,
       "fetched_urls": [
         {
           "url": "https://www.pref.miyagi.jp/soshiki/sizenhogo/r8kumamokugeki.html",
-          "last_modified": "Wed, 02 Dec 2026 06:00:06 GMT"
+          "last_modified": "Thu, 03 Dec 2026 06:46:57 GMT"
         },
         {
-          "url": "https://www.pref.miyagi.jp/documents/64667/koukaiyou_20261202.xlsx",
-          "last_modified": "Wed, 02 Dec 2026 06:00:06 GMT",
-          "sha256": "0eb81232ec9afbb0307d57c0700bed3abb849230d19a1fc9f28691e118f39b46"
+          "url": "https://www.pref.miyagi.jp/documents/64667/koukaiyou_20261203.xlsx",
+          "last_modified": "Thu, 03 Dec 2026 06:46:57 GMT",
+          "sha256": "8aa3f567fd2f06be52e1523ba9c8fce811e7cb2242fc2569bd005637f7a5555a"
         }
       ],
       "dropped": {
         "missing_occurred_at": 2
       },
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "nagaoka-bear",
@@ -1550,7 +1550,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "mori-higuma",
@@ -1576,7 +1576,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "gifu-bear",
@@ -1662,7 +1662,7 @@
       "unparsed": {
         "date": 2
       },
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "susono-bear",
@@ -1691,7 +1691,7 @@
         "hidden_by_config": 2
       },
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     },
     {
       "id": "shiroishi-monkey",
@@ -1717,7 +1717,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-03T01:12:32+09:00"
+      "last_success_at": "2026-12-04T05:35:04+09:00"
     }
   ]
 }
