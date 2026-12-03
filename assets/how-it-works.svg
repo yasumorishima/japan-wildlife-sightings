@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP','Yu Gothic','Meiryo',sans-serif">
+  <rect width="960" height="400" rx="16" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9ca3af"/></marker>
+  </defs>
+  <!-- 1 -->
+  <text x="140" y="44" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">① 自治体の公開ページ</text>
+  <text x="140" y="66" text-anchor="middle" font-size="13" fill="#4b5563">形式が県ごとにバラバラ</text>
+  <g font-size="14" fill="#111827">
+    <rect x="40" y="86" width="200" height="40" rx="8" fill="#fef3c7"/><text x="140" y="111" text-anchor="middle">CSV・Excel</text>
+    <rect x="40" y="136" width="200" height="40" rx="8" fill="#fee2e2"/><text x="140" y="161" text-anchor="middle">PDF の表</text>
+    <rect x="40" y="186" width="200" height="40" rx="8" fill="#dbeafe"/><text x="140" y="211" text-anchor="middle">地図アプリ（ArcGIS など）</text>
+    <rect x="40" y="236" width="200" height="40" rx="8" fill="#dcfce7"/><text x="140" y="261" text-anchor="middle">データカタログ（CKAN）</text>
+    <rect x="40" y="286" width="200" height="40" rx="8" fill="#ede9fe"/><text x="140" y="311" text-anchor="middle">…ほか 約 40 の公開元</text>
+  </g>
+  <path d="M256 206H330" stroke="#9ca3af" stroke-width="3" marker-end="url(#a)"/>
+  <!-- 2 -->
+  <rect x="340" y="76" width="280" height="260" rx="14" fill="#f3f4f6" stroke="#d1d5db"/>
+  <text x="480" y="44" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">② 毎日、自動でそろえる</text>
+  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#4b5563">人の手を介さずに毎朝実行</text>
+  <g font-size="14" fill="#111827">
+    <text x="364" y="112">🗓  日付・獣種・場所を共通の形に</text>
+    <text x="364" y="152">📍  緯度・経度を地図に載せられる形に</text>
+    <text x="364" y="192">🙈  氏名・電話番号などを伏せる</text>
+    <text x="364" y="232">📜  再配布してよい出典だけを残す</text>
+    <text x="364" y="272">🔁  取れない日は前回のデータを維持</text>
+    <text x="364" y="312">✅  載せる前に自動で検算</text>
+  </g>
+  <path d="M630 206H704" stroke="#9ca3af" stroke-width="3" marker-end="url(#a)"/>
+  <!-- 3 -->
+  <text x="820" y="44" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">③ だれでも使える</text>
+  <text x="820" y="66" text-anchor="middle" font-size="13" fill="#4b5563">無料・登録不要</text>
+  <rect x="714" y="96" width="212" height="100" rx="12" fill="#fff1f2" stroke="#fecdd3"/>
+  <text x="820" y="138" text-anchor="middle" font-size="26">🗺️</text>
+  <text x="820" y="172" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">地図で見る</text>
+  <rect x="714" y="216" width="212" height="100" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="820" y="258" text-anchor="middle" font-size="26">📄</text>
+  <text x="820" y="292" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">表（CSV）で使う</text>
+  <text x="480" y="378" text-anchor="middle" font-size="12" fill="#6b7280">対象: クマ・イノシシ・シカ・サルなどの目撃・痕跡・被害・捕獲の情報</text>
+</svg>
