@@ -16,10 +16,11 @@ on:
         type: boolean
   push:
     branches: [main]
-    paths: ["collect.py", "validate.py", "collectors/**", "sources.json", "tests/**", ".github/workflows/collect.yml"]
+    paths: ["collect.py", "validate.py", "collectors/**", "sources.json", "alerts.py", "tests/**", ".github/workflows/collect.yml"]
 
 permissions:
   contents: write
+  issues: write  # 警告を issue にまとめる（alerts.py）
 
 # 予定実行と手動実行が重なって、同じ data/ を 2 本が書くのを防ぐ（後から来た方は前の終わりを待つ）
 concurrency:
@@ -94,3 +95,15 @@ jobs:
           fi
           # CLI は失敗を表示しても 0 で終わることがある
           if grep -qiE "error|unsuccessful" kaggle.log; then exit 1; fi
+
+      # 警告（据え置き・未収録の取得失敗・run の失敗）をラベル source-alert の issue 1 件にまとめる。
+      # 顔ぶれが変わった時だけコメントし、警告が無くなったら閉じる。出典 id と日数だけを書き、
+      # エラー本文やログは載せない。この手順が失敗しても run は失敗にしない。
+      - name: 警告を issue にまとめる
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          JOB_STATUS: ${{ job.status }}
+        run: python3 alerts.py
