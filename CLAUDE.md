@@ -21,6 +21,9 @@
 - `collectors/pdf_table.py` / `pdf_bbox.py` — PDF の表読み（`pdftotext` が要る）
 - `collect.py` — 全出典を取得して `data/sightings.csv` / `summary.json` を作る（GeoJSON は履歴が膨らむので置かない）
 - `validate.py` — 生成物の検算（CI でも実行）
+- `alerts.py` — 日次実行の警告（据え置き・未収録出典の取得失敗・run の失敗）をラベル `source-alert` の issue 1 件にまとめる。
+  顔ぶれが変わった時だけコメントし、警告の無い成功 run で閉じる。issue には出典 id・県・日数・例外の種類名だけを書き、
+  エラー本文やログは載せない（公開の場所なので）。失敗しても run は落とさない（2026-12-04）
 - `shadow.py` — 変更前と変更後のコードに同じ取得結果を読ませ、段ごとの違いを件数だけで出す（PR で `shadow` ワークフローが回す）
 - `build_map.py` — `docs/data/sightings.min.geojson` を作る（1 地点 1 行。日次の差分を小さく保つため）
 - `build_kaggle.py` — Kaggle に上げる一式を `_kaggle/`（git 管理外）に作る。列の説明 `COLUMNS` と CSV の見出しが違うと失敗する
