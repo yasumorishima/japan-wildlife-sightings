@@ -65532,11 +65532,13 @@ akita-kumadas:28233,05,秋田県,2026-11-10T16:50:00+09:00,tsukinowaguma,ツキ�
 yamaguchi-bear:yp-2026:286,35,山口県,2026-11-10T19:00:00+09:00,tsukinowaguma,ツキノワグマ,sighting,目撃者が雑木林にいる熊ようの動物を目撃したもの,1,,"下松市大字河内
 　　雑木林",34.02138,131.8798,目撃者が雑木林にいる熊ようの動物を目撃したもの,yamaguchi-bear,https://yamaguchi-opendata.jp/ckan/dataset/yp-2026,CC-BY-4.0,山口県オープンデータカタログサイト（山口県警察本部地域企画課）
 yamanashi-bear-ckan:kuma1:344,19,山梨県,2026-11-10T19:00:00+09:00,tsukinowaguma,ツキノワグマ,sighting,,2,甲斐市,牛句地内,35.7021743,138.5181322,西の山の方へ逃げて行った。,yamanashi-bear-ckan,https://catalog.dataplatform-yamanashi.jp/dataset/kuma1,CC-BY-4.0,山梨県（やまなしデータプラットフォーム）
+yamanashi-bear-ckan:kuma1:345,19,山梨県,2026-11-11T09:30:00+09:00,tsukinowaguma,ツキノワグマ,sighting,,2,身延町,小原島地内,35.432175,138.409802,山の方へ逃げていった,yamanashi-bear-ckan,https://catalog.dataplatform-yamanashi.jp/dataset/kuma1,CC-BY-4.0,山梨県（やまなしデータプラットフォーム）
 yamaguchi-bear:yp-2026:287,35,山口県,2026-11-11T10:00:00+09:00,tsukinowaguma,ツキノワグマ,damage,目撃者が畑において、柿の木の食害及び熊の糞を発見したもの,,,"岩国市周東町祖生
 　　畑",34.06663,132.1112,目撃者が畑において、柿の木の食害及び熊の糞を発見したもの,yamaguchi-bear,https://yamaguchi-opendata.jp/ckan/dataset/yp-2026,CC-BY-4.0,山口県オープンデータカタログサイト（山口県警察本部地域企画課）
 miyagi-bear-r8:1433,04,宮城県,2026-11-11T13:30:00+09:00,tsukinowaguma,ツキノワグマ,sighting,目撃,1,仙台市泉区,泉区根白石字行木沢東1-8,,,住居集合地域等,miyagi-bear-r8,https://www.pref.miyagi.jp/soshiki/sizenhogo/r8kumamokugeki.html,other,宮城県「令和8年度クマ目撃等情報」
 akita-kumadas:28234,05,秋田県,2026-11-11T15:40:00+09:00,tsukinowaguma,ツキノワグマ,sighting,目撃,1,能代市,〒016-0122 秋田県能代市扇田四ツ屋１２,40.17835279,140.0950867,クマ1頭を目撃。,akita-kumadas,https://opendata.pref.akita.lg.jp/,CC-BY-4.0,秋田県
 akita-kumadas:28237,05,秋田県,2026-11-11T16:25:00+09:00,tsukinowaguma,ツキノワグマ,sighting,目撃,3,羽後町,秋田県羽後町払体字至米沢,39.23303386,140.3527406,払体から上到米へ走行中に路上にクマの親子を目撃。車に気づき、南側の山に入っていった。,akita-kumadas,https://opendata.pref.akita.lg.jp/,CC-BY-4.0,秋田県
+yamanashi-bear-ckan:kuma1:346,19,山梨県,2026-11-11T16:30:00+09:00,tsukinowaguma,ツキノワグマ,sighting,,1,南部町,成島,35.28914,138.427309,成島小路の畑の柿の木で目撃。山側へ逃げていった。,yamanashi-bear-ckan,https://catalog.dataplatform-yamanashi.jp/dataset/kuma1,CC-BY-4.0,山梨県（やまなしデータプラットフォーム）
 akita-kumadas:28235,05,秋田県,2026-11-11T17:30:00+09:00,tsukinowaguma,ツキノワグマ,sighting,目撃,1,秋田市,〒010-0059 秋田県秋田市桜台３丁目２１,39.70910841,140.1630217,道路を横断して北東方向に立ち去り。体長1m。1頭。建物からの距離5m。,akita-kumadas,https://opendata.pref.akita.lg.jp/,CC-BY-4.0,秋田県
 yamaguchi-bear:yp-2026:288,35,山口県,2026-11-11T19:30:00+09:00,tsukinowaguma,ツキノワグマ,sighting,自転車で走行中、市道上にいる熊ようの動物を目撃したもの,1,,"周南市大字湯野
 　　市道上",34.08327,131.68036,自転車で走行中、市道上にいる熊ようの動物を目撃したもの,yamaguchi-bear,https://yamaguchi-opendata.jp/ckan/dataset/yp-2026,CC-BY-4.0,山口県オープンデータカタログサイト（山口県警察本部地域企画課）
