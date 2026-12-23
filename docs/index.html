@@ -5,14 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>全国 鳥獣出没マップ | japan-wildlife-sightings</title>
 <meta name="description" content="自治体が公開しているクマ・イノシシ・シカの出没情報を、共通の形式にそろえて地図にしたものです。">
+<meta name="color-scheme" content="light dark">
+<script>
+  // 選んだ明るさを、描き始める前に反映する（選んでいなければ端末の設定に従う）
+  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <style>
   :root{
-    --ink:#111827; --sub:#4b5563; --line:#d1d5db; --bg:#ffffff; --panel:rgba(255,255,255,.96);
-    --tsukinowaguma:#ef4444; --higuma:#7c2d12; --inoshishi:#f59e0b; --shika:#10b981; --other:#64748b;
+    color-scheme:light;
+    --ink:#111827; --sub:#4b5563; --line:#d1d5db; --bg:#ffffff; --panel:rgba(255,255,255,.96); --soft:#f8fafc;
+    --ok:#166534; --ok-bg:#dcfce7; --stale:#92400e; --stale-bg:#fef3c7; --frozen:#1e3a8a; --frozen-bg:#dbeafe;
+    --icon:none;
+  }
+  /* ダークの色は 2 か所に同じものを書く（端末の設定に従う時と、ダークを選んだ時） */
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ink:#e5e7eb; --sub:#a3adba; --line:#3b4654; --bg:#1b222c; --panel:rgba(23,29,38,.96); --soft:#1f2732;
+    --ok:#86efac; --ok-bg:#14351f; --stale:#fcd34d; --stale-bg:#3d2c0a; --frozen:#a5c8ff; --frozen-bg:#1b2f52;
+    --icon:invert(1) hue-rotate(180deg);
+  } }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --ink:#e5e7eb; --sub:#a3adba; --line:#3b4654; --bg:#1b222c; --panel:rgba(23,29,38,.96); --soft:#1f2732;
+    --ok:#86efac; --ok-bg:#14351f; --stale:#fcd34d; --stale-bg:#3d2c0a; --frozen:#a5c8ff; --frozen-bg:#1b2f52;
+    --icon:invert(1) hue-rotate(180deg);
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;font-family:system-ui,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;color:var(--ink)}
+  html,body{margin:0;height:100%;font-family:system-ui,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg)}
   #map{position:absolute;inset:0}
   .panel{
     position:absolute;top:12px;left:12px;z-index:2;background:var(--panel);border:1px solid var(--line);
@@ -28,11 +48,11 @@
   label{display:flex;align-items:center;gap:6px;cursor:pointer;padding:1px 0}
   label input{margin:0}
   .swatch{width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
-  select,button{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  select,button{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
   .bases{display:flex;flex-wrap:wrap;gap:4px}
   .bases button{cursor:pointer}
-  .bases button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .scope{font-size:11.5px;color:var(--sub);background:#f8fafc;border:1px solid var(--line);
+  .bases button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .scope{font-size:11.5px;color:var(--sub);background:var(--soft);border:1px solid var(--line);
     border-radius:6px;padding:6px 8px;margin:8px 0 6px;line-height:1.5}
   .scope b{color:var(--ink)}
   .jumps{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:2px}
@@ -43,12 +63,23 @@
   .fresh ul{list-style:none;margin:4px 0 0;padding:0}
   .fresh li{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dotted var(--line);padding:2px 0}
   .fresh .tag{font-size:11px;border-radius:4px;padding:0 4px;white-space:nowrap;align-self:flex-start}
-  .fresh .ok{color:#166534;background:#dcfce7}
-  .fresh .stale{color:#92400e;background:#fef3c7}
-  .fresh .frozen{color:#1e3a8a;background:#dbeafe}
+  .fresh .ok{color:var(--ok);background:var(--ok-bg)}
+  .fresh .stale{color:var(--stale);background:var(--stale-bg)}
+  .fresh .frozen{color:var(--frozen);background:var(--frozen-bg)}
   .note a{color:inherit}
   .toggle{position:absolute;top:12px;left:12px;z-index:3;display:none}
-  .maplibregl-popup-content{font-size:13px;line-height:1.6;max-width:280px}
+  .maplibregl-popup-content{font-size:13px;line-height:1.6;max-width:280px;background:var(--bg);color:var(--ink)}
+  .maplibregl-popup-anchor-top .maplibregl-popup-tip,.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+  .maplibregl-popup-anchor-top-right .maplibregl-popup-tip{border-bottom-color:var(--bg)}
+  .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+  .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip{border-top-color:var(--bg)}
+  .maplibregl-popup-anchor-left .maplibregl-popup-tip{border-right-color:var(--bg)}
+  .maplibregl-popup-anchor-right .maplibregl-popup-tip{border-left-color:var(--bg)}
+  .maplibregl-ctrl-group{background:var(--bg)}
+  .maplibregl-ctrl-group button+button{border-top-color:var(--line)}
+  .maplibregl-ctrl-group .maplibregl-ctrl-icon,.maplibregl-ctrl-attrib-button{filter:var(--icon)}
+  .maplibregl-ctrl.maplibregl-ctrl-attrib,.maplibregl-ctrl.maplibregl-ctrl-scale{background-color:var(--panel);color:var(--ink);border-color:var(--sub)}
+  .maplibregl-ctrl-attrib a{color:var(--sub)}
   .maplibregl-popup-content b{display:block;font-size:14px;margin-bottom:2px}
   @media (max-width:640px){
     .panel{max-width:none;left:8px;right:8px;top:46px}
@@ -68,8 +99,28 @@
   <div class="jumps" id="jumps"></div>
 
   <fieldset>
+    <legend>見せ方</legend>
+    <div class="bases" id="modes">
+      <button data-mode="2d" aria-pressed="true">平面</button>
+      <button data-mode="3d" aria-pressed="false">立体（3D）</button>
+    </div>
+    <p class="scope" id="note3d" hidden>柱の高さは、その付近の<b>件数</b>です<span id="tallest-note" hidden>（いちばん高い柱が <b id="tallest">0</b> 件）</span>。色は獣種の内訳です。
+    近づくと柱が消え、山や谷の地形の上に 1 件ずつのピンが立ちます（高低差は 1.5 倍に強調）。
+    向きと傾きは、右ドラッグか 2 本指で変えられます。</p>
+  </fieldset>
+
+  <fieldset>
     <legend>背景</legend>
     <div class="bases" id="bases"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>明るさ</legend>
+    <div class="bases" id="themes">
+      <button data-theme="auto" aria-pressed="true">自動</button>
+      <button data-theme="light" aria-pressed="false">ライト</button>
+      <button data-theme="dark" aria-pressed="false">ダーク</button>
+    </div>
   </fieldset>
 
   <fieldset>
