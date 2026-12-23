@@ -40,6 +40,7 @@ const state = {
   species: new Set(SPECIES.map(s => s[0])),
   category: new Set(CATEGORY.map(c => c[0])),
   year: "",
+  mode: new URLSearchParams(location.search).get("view") === "3d" ? "3d" : "2d",
 };
 
 const map = new maplibregl.Map({
@@ -54,9 +55,11 @@ const map = new maplibregl.Map({
   center: [138.5, 37.6],
   zoom: 4.6,
   maxZoom: 17,
+  maxPitch: 70,
   hash: true,
+  canvasContextAttributes: { antialias: true },
 });
-map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
 map.addControl(new maplibregl.ScaleControl({ maxWidth: 120 }), "bottom-right");
 map.addControl(new maplibregl.GeolocateControl({ trackUserLocation: false }), "top-right");
 
@@ -70,8 +73,8 @@ function setBase(key) {
   map.addSource("base-" + key, {
     type: "raster", tiles: b.tiles, tileSize: 256, maxzoom: b.maxzoom, attribution: b.attribution,
   });
-  const before = map.getLayer("clusters") ? "clusters" : undefined;
-  map.addLayer({ id: "base-" + key, type: "raster", source: "base-" + key }, before);
+  const before = ["clusters", "columns"].find(id => map.getLayer(id));
+  map.addLayer({ id: "base-" + key, type: "raster", source: "base-" + key, paint: basePaint(key) }, before);
   document.querySelectorAll("#bases button").forEach(el => {
     el.setAttribute("aria-pressed", String(el.dataset.key === key));
   });
@@ -100,6 +103,145 @@ function applyFilter() {
   });
   src.setData({ type: "FeatureCollection", features: feats });
   document.getElementById("count").textContent = feats.length.toLocaleString("ja-JP");
+  state.feats = feats;
+  columns.level = null;
+  updateColumns();
+}
+
+/* ---- 立体表示 ----
+   引いた時は、六角形のマスごとの件数を柱の高さにする（色は獣種の内訳を積み上げたもの）。
+   COLUMN_MAX_ZOOM より近づいたら柱をやめ、標高を付けた地形の上に 1 件ずつの細いピンを立てる。
+   平面の時と同じ丸い点を使わないのは、地形のわずかな凹凸で「隠れている」と判定されて薄くなるため。 */
+
+const COLUMN_MAX_ZOOM = 12;   // 点のまとまり（clusterMaxZoom: 11）がほどける倍率と合わせる
+const HEX_PX = 6;             // マスの半径（倍率の整数部での画面上の大きさ）
+const COLUMN_PX = 150;        // いちばん高い柱の高さ（同上）
+const PIN_PX = [3.5, 34];     // ピンの半径と高さ（同上）
+const EARTH_M = 40075016.686;
+const columns = { level: null, cells: new Map() };
+
+// 地理院の標高タイル。標高 = (R×65536 + G×256 + B) × 0.01m。R が 128 以上は「値なし」か負の標高で、
+// そのまま読むと海が 8 万 m の壁になるため 0m に置き換える。海だけの所はタイル自体が無い（404）。
+maplibregl.addProtocol("gsidem", async (params, abort) => {
+  const res = await fetch(params.url.replace("gsidem://", "https://"), { signal: abort.signal });
+  if (!res.ok && res.status !== 404) throw new Error("標高タイル " + res.status);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, 256, 256);
+  if (res.ok) {
+    ctx.drawImage(await createImageBitmap(await res.blob(), { colorSpaceConversion: "none" }), 0, 0);
+    const img = ctx.getImageData(0, 0, 256, 256);
+    for (let i = 0; i < img.data.length; i += 4) {
+      if (img.data[i] >= 128) img.data[i] = img.data[i + 1] = img.data[i + 2] = 0;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  return { data: await createImageBitmap(canvas) };
+});
+
+const mercX = lon => (lon + 180) / 360;
+const mercY = lat => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2;
+const lonOf = x => x * 360 - 180;
+const latOf = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180 / Math.PI;
+
+// 点を六角形のマスに分ける。r はマスの半径（メルカトルの 0〜1 の座標）
+function hexCells(feats, r) {
+  const dx = r * Math.sqrt(3), dy = r * 1.5, cells = new Map();
+  for (const ft of feats) {
+    const [lon, lat] = ft.geometry.coordinates;
+    const x = mercX(lon), y = mercY(lat);
+    // 近い 2 段のうち、中心が近いほうのマスに入れる
+    let best = null;
+    const row0 = Math.floor(y / dy);
+    for (const row of [row0, row0 + 1]) {
+      const off = row & 1 ? 0.5 : 0;
+      const col = Math.round(x / dx - off);
+      const cx = (col + off) * dx, cy = row * dy;
+      const dist = (x - cx) ** 2 + (y - cy) ** 2;
+      if (!best || dist < best.dist) best = { dist, cx, cy, key: row + ":" + col };
+    }
+    let c = cells.get(best.key);
+    if (!c) cells.set(best.key, c = { x: best.cx, y: best.cy, total: 0, species: {}, prefs: new Set(), from: "", to: "" });
+    const p = ft.properties, s = speciesKey(p.s);
+    c.total++;
+    c.species[s] = (c.species[s] || 0) + 1;
+    c.prefs.add(p.p);
+    if (p.d && (!c.from || p.d < c.from)) c.from = p.d;
+    if (p.d > c.to) c.to = p.d;
+  }
+  return cells;
+}
+
+// 中心 (x, y)・半径 r の六角形（メルカトルの 0〜1 の座標）を緯度経度の輪にする
+function hexRing(x, y, r) {
+  const ring = [];
+  for (let i = 0; i <= 6; i++) {
+    const a = Math.PI / 3 * (i % 6) + Math.PI / 6;
+    ring.push([lonOf(x + r * Math.cos(a)), latOf(y + r * Math.sin(a))]);
+  }
+  return ring;
+}
+
+// その緯度で、画面の 1px が何 m か
+const metersPerPx = (lat, world) => EARTH_M * Math.cos(lat * Math.PI / 180) / world;
+
+function updatePins(world) {
+  map.getSource("pins").setData({ type: "FeatureCollection", features: state.feats.map(ft => {
+    const [lon, lat] = ft.geometry.coordinates;
+    return { type: "Feature",
+      geometry: { type: "Polygon", coordinates: [hexRing(mercX(lon), mercY(lat), PIN_PX[0] / world)] },
+      properties: { ...ft.properties, lon, lat, h: PIN_PX[1] * metersPerPx(lat, world) } };
+  }) });
+}
+
+function updateColumns() {
+  const src = map.getSource("columns");
+  if (!src || state.mode !== "3d" || !state.feats) return;
+  const level = Math.floor(map.getZoom());
+  if (level === columns.level) return;
+  columns.level = level;
+  const world = 512 * 2 ** level, r = HEX_PX / world;
+  document.getElementById("tallest-note").hidden = level >= COLUMN_MAX_ZOOM;
+  if (level >= COLUMN_MAX_ZOOM) { updatePins(world); return; }
+  const cells = columns.cells = hexCells(state.feats, r);
+  let max = 0;
+  for (const c of cells.values()) max = Math.max(max, c.total);
+  const features = [];
+  for (const [key, c] of cells) {
+    const ring = hexRing(c.x, c.y, r * 0.88);
+    // 高さは件数に比例させる。同じ件数が緯度によらず同じ画面上の高さになるよう、縮尺を掛ける
+    const unit = COLUMN_PX / max * metersPerPx(latOf(c.y), world);
+    let base = 0;
+    for (const [s] of SPECIES) {
+      const n = c.species[s];
+      if (!n) continue;
+      features.push({ type: "Feature", geometry: { type: "Polygon", coordinates: [ring] },
+        properties: { s, key, b: base * unit, h: (base + n) * unit } });
+      base += n;
+    }
+  }
+  src.setData({ type: "FeatureCollection", features });
+  document.getElementById("tallest").textContent = max.toLocaleString("ja-JP");
+}
+
+function setMode(mode, move = true) {
+  state.mode = mode;
+  const on = mode === "3d";
+  map.setTerrain(on ? { source: "dem", exaggeration: 1.5 } : null);
+  for (const id of ["clusters", "cluster-count", "points"]) map.setLayoutProperty(id, "visibility", on ? "none" : "visible");
+  for (const id of ["columns", "pins"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+  document.querySelectorAll("#modes button").forEach(el => {
+    el.setAttribute("aria-pressed", String(el.dataset.mode === mode));
+  });
+  document.getElementById("note3d").hidden = !on;
+  const url = new URL(location.href);
+  on ? url.searchParams.set("view", "3d") : url.searchParams.delete("view");
+  history.replaceState(history.state, "", url);
+  columns.level = null;
+  updateColumns();
+  if (move) map.easeTo({ pitch: on ? 55 : 0, bearing: on ? -15 : 0, duration: 900 });
 }
 
 function buildControls(years) {
@@ -112,11 +254,14 @@ function buildControls(years) {
     btn.addEventListener("click", () => setBase(key));
     bases.appendChild(btn);
   }
+  document.querySelectorAll("#modes button").forEach(el => {
+    el.addEventListener("click", () => setMode(el.dataset.mode));
+  });
   const spBox = document.getElementById("species");
   for (const [key, label, color] of SPECIES) {
     const l = document.createElement("label");
     l.innerHTML = `<input type="checkbox" checked value="${key}">` +
-      `<span class="swatch" style="background:${color}"></span>${label}`;
+      `<span class="swatch" data-key="${key}" data-color="${color}" style="background:${color}"></span>${label}`;
     l.querySelector("input").addEventListener("change", e => {
       e.target.checked ? state.species.add(key) : state.species.delete(key);
       applyFilter();
@@ -151,6 +296,7 @@ function buildControls(years) {
     ["山口県", [131.55, 34.20], 8.4],
     ["山梨県", [138.60, 35.62], 8.8],
     ["北海道", [142.20, 43.30], 6.8],
+    ["富士五湖", [138.76, 35.50], 12.4],
     ["全国", [138.5, 37.6], 4.6],
   ]) {
     const b = document.createElement("button");
@@ -169,10 +315,56 @@ function buildControls(years) {
   });
 }
 
-const colorBySpecies = ["match", ["get", "s"],
-  ...SPECIES.flatMap(([k, , c]) => [k, c]), "#64748b"];
+// 暗い背景で沈む色だけ、ダークモードでは明るくする
+const DARK_COLORS = { higuma: "#b87350", unknown: "#94a3b8" };
+const speciesColor = (key, color) => (isDark() && DARK_COLORS[key]) || color;
+const colorBySpecies = () => ["match", ["get", "s"],
+  ...SPECIES.flatMap(([k, , c]) => [k, speciesColor(k, c)]), speciesColor("unknown", "#64748b")];
+
+/* ---- 明るさ（自動・ライト・ダーク）----
+   選んだ値は index.html の先頭のスクリプトが <html data-theme> に入れる（読み込み中に白く光らないように）。 */
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  return t === "dark" || (t !== "light" && systemDark.matches);
+}
+
+// 地図の画像は明るい版しか無いので、描く時に明暗を反転する（色相も半周させて海を青に保つ）。写真は少し暗くするだけ
+function basePaint(key) {
+  if (!isDark()) return { "raster-brightness-min": 0, "raster-brightness-max": 1, "raster-hue-rotate": 0, "raster-saturation": 0 };
+  return key === "pale" || key === "std"
+    ? { "raster-brightness-min": 0.95, "raster-brightness-max": 0.08, "raster-hue-rotate": 180, "raster-saturation": -0.3 }
+    : { "raster-brightness-min": 0, "raster-brightness-max": 0.8, "raster-hue-rotate": 0, "raster-saturation": 0 };
+}
+
+function applyTheme() {
+  const chosen = document.documentElement.dataset.theme || "auto";
+  document.querySelectorAll("#themes button").forEach(el => {
+    el.setAttribute("aria-pressed", String(el.dataset.theme === chosen));
+  });
+  document.querySelectorAll("#species .swatch").forEach(el => {
+    el.style.background = speciesColor(el.dataset.key, el.dataset.color);
+  });
+  if (map.getLayer("bg")) map.setPaintProperty("bg", "background-color", isDark() ? "#141a22" : "#eef2f6");
+  if (map.getLayer("base-" + state.base)) {
+    for (const [k, v] of Object.entries(basePaint(state.base))) map.setPaintProperty("base-" + state.base, k, v);
+  }
+  if (map.getLayer("points")) map.setPaintProperty("points", "circle-color", colorBySpecies());
+  for (const id of ["columns", "pins"]) {
+    if (map.getLayer(id)) map.setPaintProperty(id, "fill-extrusion-color", colorBySpecies());
+  }
+}
+systemDark.addEventListener("change", applyTheme);
+document.querySelectorAll("#themes button").forEach(el => el.addEventListener("click", () => {
+  const t = el.dataset.theme;
+  if (t === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = t;
+  try { t === "auto" ? localStorage.removeItem("theme") : localStorage.setItem("theme", t); } catch (e) { /* 保存できなくても切り替えは効く */ }
+  applyTheme();
+}));
 
 map.on("load", async () => {
+  applyTheme();
   setBase(state.base);
 
   const res = await fetch("data/sightings.min.geojson");
@@ -202,12 +394,33 @@ map.on("load", async () => {
   map.addLayer({
     id: "points", type: "circle", source: "sightings", filter: ["!", ["has", "point_count"]],
     paint: {
-      "circle-color": colorBySpecies,
+      "circle-color": colorBySpecies(),
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 3.5, 10, 5.5, 14, 8],
       "circle-opacity": 0.9,
       "circle-stroke-width": 1, "circle-stroke-color": "rgba(255,255,255,.9)",
     },
   });
+
+  map.addSource("dem", {
+    type: "raster-dem", tiles: ["gsidem://cyberjapandata.gsi.go.jp/xyz/dem_png/{z}/{x}/{y}.png"],
+    tileSize: 256, minzoom: 1, maxzoom: 14, bounds: [122, 20, 154, 46],
+    encoding: "custom", redFactor: 655.36, greenFactor: 2.56, blueFactor: 0.01, baseShift: 0,
+    attribution: GSI,
+  });
+  for (const [id, base, zooms] of [
+    ["columns", ["get", "b"], { maxzoom: COLUMN_MAX_ZOOM }],
+    ["pins", 0, { minzoom: COLUMN_MAX_ZOOM }],
+  ]) {
+    map.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    map.addLayer({
+      id, type: "fill-extrusion", source: id, ...zooms, layout: { visibility: "none" },
+      paint: {
+        "fill-extrusion-color": colorBySpecies(), "fill-extrusion-opacity": 0.92,
+        "fill-extrusion-base": base, "fill-extrusion-height": ["get", "h"],
+      },
+    });
+  }
+  map.on("zoomend", updateColumns);
 
   const years = [...new Set(data.features.map(f => f.properties.d.slice(0, 4)))]
     .filter(Boolean).sort().reverse();
@@ -215,30 +428,46 @@ map.on("load", async () => {
   const thisYear = String(new Date(Date.now() + 9 * 36e5).getUTCFullYear());
   state.year = years.includes(thisYear) ? thisYear : (years[0] || "");
   buildControls(years);
+  applyTheme();
   applyFilter();
+  // 立体表示のリンクで開いた時、URL に傾きが入っていればそれを残す
+  if (state.mode === "3d") setMode("3d", map.getPitch() === 0);
 
   const labelOf = (list, key) => (list.find(x => x[0] === key) || [null, key])[1];
 
-  map.on("click", "points", e => {
+  const showPoint = e => {
     const p = e.features[0].properties;
     const rows = [
       ["日付", p.d], ["獣種", labelOf(SPECIES, p.s)], ["区分", labelOf(CATEGORY, p.c)],
       ["場所", [p.p, p.m].filter(Boolean).join(" ")], ["頭数", p.n],
     ].filter(([, v]) => v);
     new maplibregl.Popup({ maxWidth: "300px" })
-      .setLngLat(e.features[0].geometry.coordinates)
+      .setLngLat(p.lon === undefined ? e.features[0].geometry.coordinates : [p.lon, p.lat])
       .setHTML(`<b>${p.d}</b>` +
         rows.slice(1).map(([k, v]) => `${k}: ${escapeHtml(v)}<br>`).join("") +
-        (p.t ? `<div style="margin-top:4px;color:#4b5563">${escapeHtml(p.t)}</div>` : "") +
-        (p.a ? `<div style="margin-top:6px;font-size:11px;color:#6b7280">出典: ${escapeHtml(p.a)}</div>` : ""))
+        (p.t ? `<div style="margin-top:4px;color:var(--sub)">${escapeHtml(p.t)}</div>` : "") +
+        (p.a ? `<div style="margin-top:6px;font-size:11px;color:var(--sub)">出典: ${escapeHtml(p.a)}</div>` : ""))
       .addTo(map);
-  });
+  };
+  map.on("click", "points", showPoint);
+  map.on("click", "pins", showPoint);
   map.on("click", "clusters", async e => {
     const id = e.features[0].properties.cluster_id;
     const zoom = await map.getSource("sightings").getClusterExpansionZoom(id);
     map.easeTo({ center: e.features[0].geometry.coordinates, zoom });
   });
-  for (const layer of ["points", "clusters"]) {
+  map.on("click", "columns", e => {
+    const c = columns.cells.get(e.features[0].properties.key);
+    if (!c) return;
+    new maplibregl.Popup({ maxWidth: "300px" })
+      .setLngLat([lonOf(c.x), latOf(c.y)])
+      .setHTML(`<b>${c.total.toLocaleString("ja-JP")} 件</b>${escapeHtml([...c.prefs].join("・"))}<br>` +
+        SPECIES.filter(([k]) => c.species[k])
+          .map(([k, label]) => `${label}: ${c.species[k].toLocaleString("ja-JP")}<br>`).join("") +
+        `<div style="margin-top:4px;color:var(--sub)">${c.from} 〜 ${c.to}</div>`)
+      .addTo(map);
+  });
+  for (const layer of ["points", "clusters", "columns", "pins"]) {
     map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
   }
