@@ -16,7 +16,7 @@ on:
         type: boolean
   push:
     branches: [main]
-    paths: ["collect.py", "validate.py", "collectors/**", "sources.json", "alerts.py", "tests/**", ".github/workflows/collect.yml"]
+    paths: ["collect.py", "validate.py", "collectors/**", "sources.json", "alerts.py", "build_stl.py", "tests/**", ".github/workflows/collect.yml"]
 
 permissions:
   contents: write
@@ -50,6 +50,10 @@ jobs:
         run: python3 validate.py
       - name: 地図ページ用のデータを作る
         run: python3 build_map.py
+      - name: README の回せる模型を作り直す
+        # 飾りなので、失敗してもデータの更新は止めない（README は前のまま残る）
+        continue-on-error: true
+        run: python3 build_stl.py
       - name: 変わっていれば commit する
         # 書くのは main の予定実行と手動実行だけ。push で走った時は commit しない（コードを直すたびに
         # data の差分が別 commit で入り、手元の作業と毎回衝突するため）。「push 以外」と書くと、
@@ -58,7 +62,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data docs/data
+          git add data docs/data README.md
           if git diff --cached --quiet; then
             echo "変化なし"
           else
