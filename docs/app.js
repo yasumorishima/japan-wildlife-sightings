@@ -73,7 +73,7 @@ function setBase(key) {
   map.addSource("base-" + key, {
     type: "raster", tiles: b.tiles, tileSize: 256, maxzoom: b.maxzoom, attribution: b.attribution,
   });
-  const before = ["clusters", "columns"].find(id => map.getLayer(id));
+  const before = ["hillshade", "clusters", "columns"].find(id => map.getLayer(id));
   map.addLayer({ id: "base-" + key, type: "raster", source: "base-" + key, paint: basePaint(key) }, before);
   document.querySelectorAll("#bases button").forEach(el => {
     el.setAttribute("aria-pressed", String(el.dataset.key === key));
@@ -104,8 +104,16 @@ function applyFilter() {
   src.setData({ type: "FeatureCollection", features: feats });
   document.getElementById("count").textContent = feats.length.toLocaleString("ja-JP");
   state.feats = feats;
+  updateLegend();
   columns.level = null;
   updateColumns();
+}
+
+// 今出ている獣種の色。絞り込みのパネルを閉じていても色の意味が分かるように、地図の下に出す
+function updateLegend() {
+  const shown = new Set((state.feats || []).map(ft => speciesKey(ft.properties.s)));
+  document.getElementById("legend").innerHTML = SPECIES.filter(([k]) => shown.has(k))
+    .map(([k, label, c]) => `<span><i class="swatch" style="background:${speciesColor(k, c)}"></i>${label}</span>`).join("");
 }
 
 /* ---- 立体表示 ----
@@ -116,8 +124,11 @@ function applyFilter() {
 const COLUMN_MAX_ZOOM = 12;   // 点のまとまり（clusterMaxZoom: 11）がほどける倍率と合わせる
 const HEX_PX = 6;             // マスの半径（倍率の整数部での画面上の大きさ）
 const COLUMN_PX = 150;        // いちばん高い柱の高さ（同上）
+const FOOT_PX = 5;            // 全部の柱に付ける同じ高さの台。少ない所の柱が斜面に埋もれて見えなくなるのを防ぐ
 const PIN_PX = [3.5, 34];     // ピンの半径と高さ（同上）
 const EARTH_M = 40075016.686;
+// 高低差の強調。近くでは 1.5 倍。引くほど山は画面上で小さくなるので、倍率 1 段ごとに強めて起伏が見えるようにする
+const terrainScale = level => Math.round(1.5 * 2 ** (0.36 * Math.max(0, 12 - level)) * 10) / 10;
 const columns = { level: null, cells: new Map() };
 
 // 地理院の標高タイル。標高 = (R×65536 + G×256 + B) × 0.01m。R が 128 以上は「値なし」か負の標高で、
@@ -202,6 +213,9 @@ function updateColumns() {
   const level = Math.floor(map.getZoom());
   if (level === columns.level) return;
   columns.level = level;
+  const scale = terrainScale(level);
+  if ((map.getTerrain() || {}).exaggeration !== scale) map.setTerrain({ source: "dem", exaggeration: scale });
+  document.getElementById("relief").textContent = scale;
   const world = 512 * 2 ** level, r = HEX_PX / world;
   document.getElementById("tallest-note").hidden = level >= COLUMN_MAX_ZOOM;
   if (level >= COLUMN_MAX_ZOOM) { updatePins(world); return; }
@@ -211,14 +225,14 @@ function updateColumns() {
   const features = [];
   for (const [key, c] of cells) {
     const ring = hexRing(c.x, c.y, r * 0.88);
-    // 高さは件数に比例させる。同じ件数が緯度によらず同じ画面上の高さになるよう、縮尺を掛ける
-    const unit = COLUMN_PX / max * metersPerPx(latOf(c.y), world);
+    // 高さは台の上から件数に比例させる。同じ件数が緯度によらず同じ画面上の高さになるよう、縮尺を掛ける
+    const px = metersPerPx(latOf(c.y), world), unit = COLUMN_PX / max * px, foot = FOOT_PX * px;
     let base = 0;
     for (const [s] of SPECIES) {
       const n = c.species[s];
       if (!n) continue;
       features.push({ type: "Feature", geometry: { type: "Polygon", coordinates: [ring] },
-        properties: { s, key, b: base * unit, h: (base + n) * unit } });
+        properties: { s, key, b: base ? foot + base * unit : 0, h: foot + (base + n) * unit } });
       base += n;
     }
   }
@@ -229,7 +243,8 @@ function updateColumns() {
 function setMode(mode, move = true) {
   state.mode = mode;
   const on = mode === "3d";
-  map.setTerrain(on ? { source: "dem", exaggeration: 1.5 } : null);
+  if (!on) map.setTerrain(null);
+  map.setLayoutProperty("hillshade", "visibility", on ? "visible" : "none");
   for (const id of ["clusters", "cluster-count", "points"]) map.setLayoutProperty(id, "visibility", on ? "none" : "visible");
   for (const id of ["columns", "pins"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
   document.querySelectorAll("#modes button").forEach(el => {
@@ -337,6 +352,14 @@ function basePaint(key) {
     : { "raster-brightness-min": 0, "raster-brightness-max": 0.8, "raster-hue-rotate": 0, "raster-saturation": 0 };
 }
 
+// 斜面の陰影。引くほど斜面がなだらかに読まれて薄くなるので、強めに掛ける
+const hillshadePaint = () => ({
+  "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 5, 0.9, 9, 0.6, 13, 0.35],
+  "hillshade-shadow-color": isDark() ? "#000000" : "#3f4a3a",
+  "hillshade-highlight-color": isDark() ? "#5f6f84" : "#ffffff",
+  "hillshade-accent-color": isDark() ? "#0b0f14" : "#5b6b52",
+});
+
 function applyTheme() {
   const chosen = document.documentElement.dataset.theme || "auto";
   document.querySelectorAll("#themes button").forEach(el => {
@@ -345,9 +368,13 @@ function applyTheme() {
   document.querySelectorAll("#species .swatch").forEach(el => {
     el.style.background = speciesColor(el.dataset.key, el.dataset.color);
   });
+  updateLegend();
   if (map.getLayer("bg")) map.setPaintProperty("bg", "background-color", isDark() ? "#141a22" : "#eef2f6");
   if (map.getLayer("base-" + state.base)) {
     for (const [k, v] of Object.entries(basePaint(state.base))) map.setPaintProperty("base-" + state.base, k, v);
+  }
+  if (map.getLayer("hillshade")) {
+    for (const [k, v] of Object.entries(hillshadePaint())) map.setPaintProperty("hillshade", k, v);
   }
   if (map.getLayer("points")) map.setPaintProperty("points", "circle-color", colorBySpecies());
   for (const id of ["columns", "pins"]) {
@@ -401,12 +428,17 @@ map.on("load", async () => {
     },
   });
 
-  map.addSource("dem", {
+  const dem = {
     type: "raster-dem", tiles: ["gsidem://cyberjapandata.gsi.go.jp/xyz/dem_png/{z}/{x}/{y}.png"],
     tileSize: 256, minzoom: 1, maxzoom: 14, bounds: [122, 20, 154, 46],
     encoding: "custom", redFactor: 655.36, greenFactor: 2.56, blueFactor: 0.01, baseShift: 0,
     attribution: GSI,
-  });
+  };
+  map.addSource("dem", dem);
+  // 陰影は地形と別の source にする（同じものを使うと、地形に合わせた粗いタイルで描かれてにじむ）
+  map.addSource("dem-shade", dem);
+  map.addLayer({ id: "hillshade", type: "hillshade", source: "dem-shade",
+                 layout: { visibility: "none" }, paint: hillshadePaint() }, "clusters");
   for (const [id, base, zooms] of [
     ["columns", ["get", "b"], { maxzoom: COLUMN_MAX_ZOOM }],
     ["pins", 0, { minzoom: COLUMN_MAX_ZOOM }],

@@ -30,7 +30,7 @@
 - `kaggle_published.py` / `kaggle/` — Kaggle の版との突き合わせと、データセットのメタデータ・説明文（`description.md`）
 - `docs/` — MapLibre の地図ページ（`docs/vendor/` に同梱、外部 CDN は使わない）。立体表示（`?view=3d`）は引いた時に
   六角形のマスごとの件数の柱、近づくと地理院の標高タイルの地形に 1 件ずつのピン。明るさは自動・ライト・ダーク
-  （ダークの色は `index.html` の 2 か所に同じものを書いてある。片方だけ直さない）
+  （画面の確かめ方は `.claude/skills/verify/SKILL.md`。ダークの色は `index.html` の 2 か所に同じものを書いてある。片方だけ直さない）
 
 ## コマンド
 
