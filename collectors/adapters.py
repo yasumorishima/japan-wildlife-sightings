@@ -133,6 +133,15 @@ def fetch_xlsx(url: str | None = None, sheet: int = 0, header_row: int = 1, link
     return out
 
 
+def _arcgis_json(url: str, params: dict) -> dict:
+    """ArcGIS は失敗も HTTP 200 で返し、本文の error に理由を入れる。取得の失敗として扱う。"""
+    body = _get(url, params=params).json()
+    if "error" in body:
+        err = body["error"] or {}
+        raise RuntimeError(f"ArcGIS error {err.get('code')}: {err.get('message')} ({url[:80]})")
+    return body
+
+
 def fetch_arcgis(layer_url: str | None = None, page: int = 1000, layer_urls: list[str] | None = None,
                  **_) -> list[dict]:
     """FeatureServer のレイヤを全件取得する。列名は alias（日本語）に置き換える。
@@ -149,14 +158,14 @@ def fetch_arcgis(layer_url: str | None = None, page: int = 1000, layer_urls: lis
                 row["_dataset"] = service
                 out.append(row)
         return out
-    meta = _get(layer_url, params={"f": "json"}).json()
+    meta = _arcgis_json(layer_url, {"f": "json"})
     alias = {f["name"]: (f.get("alias") or f["name"]) for f in meta.get("fields", [])}
     out, offset = [], 0
     while True:
-        r = _get(layer_url + "/query", params={
+        r = _arcgis_json(layer_url + "/query", {
             "where": "1=1", "outFields": "*", "returnGeometry": "true",
             "outSR": 4326, "f": "json", "resultOffset": offset, "resultRecordCount": page,
-        }).json()
+        })
         feats = r.get("features", [])
         for ft in feats:
             row = {alias.get(k, k): v for k, v in (ft.get("attributes") or {}).items()}
@@ -164,9 +173,11 @@ def fetch_arcgis(layer_url: str | None = None, page: int = 1000, layer_urls: lis
             if geom.get("x") is not None:
                 row["_lon"], row["_lat"] = geom["x"], geom["y"]
             out.append(row)
-        if len(feats) < page or not r.get("exceededTransferLimit"):
+        # 1 回に返す件数は公開元の上限で page より少なくなることがある。続きがあるかは
+        # 件数でなく exceededTransferLimit で決め、返ってきた件数だけ進める
+        if not feats or not r.get("exceededTransferLimit"):
             break
-        offset += page
+        offset += len(feats)
     return out
 
 
