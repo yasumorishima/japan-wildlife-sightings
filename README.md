@@ -3,14 +3,16 @@
 ### 全国のクマ・イノシシ・シカなどの出没情報を、1 枚の地図に
 
 <p align="center">
-  <a href="https://yasumorishima.github.io/japan-wildlife-sightings/"><img src="assets/demo.gif" width="880" alt="地図ページの操作の様子。全国表示から年を「すべて」に切り替え、秋田県へ移動し、獣種の絞り込みと背景の空中写真への切り替えをして、北海道、全国へ戻る"></a>
+  <a href="https://yasumorishima.github.io/japan-wildlife-sightings/?view=3d#8.35/39.75/140.4/-20/58"><img src="assets/demo-3d.webp" width="880" alt="立体の地図が 1 周回る様子。空中写真を貼った秋田県の山並みの上に、出没件数を高さにした六角形の柱が並び、獣種ごとに色が分かれている"></a>
 </p>
 
 <p align="center">
   <a href="https://yasumorishima.github.io/japan-wildlife-sightings/"><b>▶ 地図をひらく（無料・登録不要・スマホ可）</b></a>
 </p>
 
-**↓ 動かせる模型です。** ドラッグで回転、ホイールで拡大できます。秋田県の山の上に、出没の多い所ほど高い柱が立っています。
+**↓ この場で動かせる模型です。** ドラッグで回り、ホイールで大きくなります。秋田県の山の上に、出没の多い所ほど高い柱が立っています。
+右上の「Surface Angle」を押すと、陸が緑、柱がピンクと青に分かれて見やすくなります（面の向きの色で、獣種の色ではありません）。
+**獣種の色つきで動かすなら [立体の地図](https://yasumorishima.github.io/japan-wildlife-sightings/?view=3d) へ。**
 
 <!-- stl:start（build_stl.py が書く。手で直さない） -->
 ```stl
@@ -1918,7 +1920,7 @@ endsolid akita
 - 収録データ: [`data/sightings.csv`](data/sightings.csv)（緯度・経度の列つき。GeoJSON は 2026-11-11 から置いていません。毎日まるごと履歴に積まれて容量を圧迫するため）
 - 取得状況と品質: [`data/summary.json`](data/summary.json)
 - 再配布可否の根拠: [`docs/licenses.md`](docs/licenses.md)
-- README の画像は 2026-12-03 に公開中の地図から撮ったものです（件数や表示は日々変わります）。
+- README の画像と模型は 2026 年 12 月の地図とデータで作ったものです（件数や表示は日々変わります）。
 
 ## なぜ作るのか
 
