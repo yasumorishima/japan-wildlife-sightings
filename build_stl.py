@@ -28,9 +28,9 @@ WEST, EAST, SOUTH, NORTH = 139.55, 141.15, 38.80, 40.60
 COLS, ROWS = 20, 28          # 地形の格子
 BIN = 2                      # 柱 1 本が受け持つ格子の数（縦横）
 WIDTH = 200                  # 模型の幅（長さの単位は任意）
-RELIEF = 26 / 2200           # 標高 1m あたりの高さ
+RELIEF = 60 / 2200           # 標高 1m あたりの高さ
 LAND = 3                     # 陸を海より少し上げて海岸線を見せる
-TALLEST = 75                 # いちばん高い柱
+TALLEST = 170                # いちばん高い柱
 ZOOM = 8
 
 STEP = WIDTH / COLS
@@ -103,30 +103,26 @@ def quad(a, b, c, d) -> list[str]:
 def model(year: str) -> tuple[str, int, int]:
     ele, cnt = elevations(), counts(year)
     z = [[(LAND + e * RELIEF) if e > 1 else 0 for e in row] for row in ele]
-    w, h, base = COLS * STEP, ROWS * STEP, -5
+    h, base = ROWS * STEP, -8
 
     def p(c: int, r: int) -> tuple:   # r は北から数える。模型では北を y の大きい側に置く
         return c * STEP, h - r * STEP, z[r][c]
 
     out = []
-    for r in range(ROWS):
-        for c in range(COLS):
-            out += quad(p(c, r + 1), p(c + 1, r + 1), p(c + 1, r), p(c, r))
-    # 台座（側面と底）
-    # 縁を反時計回り（南→東→北→西）にたどって壁を張る
-    rim = ([p(c, ROWS) for c in range(COLS)] + [p(COLS, r) for r in range(ROWS, 0, -1)]
-           + [p(c, 0) for c in range(COLS, 0, -1)] + [p(0, r) for r in range(ROWS)])
-    for a, b in zip(rim, rim[1:] + rim[:1]):
-        if max(a[2], b[2]) == 0:
-            continue   # 海の縁はまとめて下の 1 枚で張る
-        out += quad((*a[:2], base), (*b[:2], base), b, a)
-    for a, b in (((0, 0), (w, 0)), ((w, 0), (w, h)), ((w, h), (0, h)), ((0, h), (0, 0))):
-        out += quad((*a, base), (*b, base), (*b, 0), (*a, 0))
-    out += quad((0, 0, base), (0, h, base), (w, h, base), (w, 0, base))
+    # 海だけのマスは作らず、海岸線の形に切り抜く
+    land = {(c, r) for r in range(ROWS) for c in range(COLS)
+            if sum(z[y][x] > 0 for y in (r, r + 1) for x in (c, c + 1)) >= 2}
+    for c, r in sorted(land):
+        nw, ne, se, sw = p(c, r), p(c + 1, r), p(c + 1, r + 1), p(c, r + 1)
+        out += quad(sw, se, ne, nw)
+        # 隣にマスが無い辺に、台座の壁を張る（外から見て反時計回り）
+        for a, b, near in ((sw, se, (c, r + 1)), (se, ne, (c + 1, r)), (ne, nw, (c, r - 1)), (nw, sw, (c - 1, r))):
+            if near not in land:
+                out += quad((*a[:2], base), (*b[:2], base), b, a)
     top = max(cnt.values())
     for (c, r), n in sorted(cnt.items()):
         mid = BIN / 2
-        x, y, s = (c + .5) * BIN * STEP, h - (r + .5) * BIN * STEP, BIN * STEP * .3
+        x, y, s = (c + .5) * BIN * STEP, h - (r + .5) * BIN * STEP, BIN * STEP * .22
         ground = z[int(r * BIN + mid)][int(c * BIN + mid)]
         lo, hi = max(ground - 4, base), ground + 3 + TALLEST * n / top
         k = [(x - s, y - s), (x + s, y - s), (x + s, y + s), (x - s, y + s)]
