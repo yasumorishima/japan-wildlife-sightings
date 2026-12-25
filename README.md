@@ -52,8 +52,8 @@
 <table>
   <tr>
     <td align="center" width="50%"><img src="assets/closeup.png" alt="拡大した地図。山あいに出没地点の赤い点と、件数の丸印が並ぶ"><br><sub>拡大すると 1 件ずつの点に分かれます</sub></td>
-    <td align="center" width="25%"><img src="assets/phone-panel.png" alt="スマートフォンで地図ページを開いた画面。絞り込みのパネルが出ている"><br><sub>スマホでも使えます</sub></td>
-    <td align="center" width="25%"><img src="assets/phone-map.png" alt="スマートフォンで絞り込みパネルを隠し、地図だけを表示した画面"><br><sub>「絞り込みを隠す」で地図を広く</sub></td>
+    <td align="center" width="25%"><img src="assets/phone-map.png" alt="スマートフォンで地図ページを開いた画面。上に「設定・絞り込み」と「立体にする」のボタン、下に色の凡例がある"><br><sub>スマホでも使えます</sub></td>
+    <td align="center" width="25%"><img src="assets/phone-3d.png" alt="スマートフォンで立体表示にした画面。秋田県の山並みの上に件数の柱が並ぶ"><br><sub>「立体にする」を押した所。傾きと向きは 2 本指で</sub></td>
   </tr>
 </table>
 

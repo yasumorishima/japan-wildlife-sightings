@@ -71,7 +71,8 @@
     background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;line-height:1.6}
   .legend:empty{display:none}
   .legend span{display:flex;align-items:center;gap:4px;white-space:nowrap}
-  .toggle{position:absolute;top:12px;left:12px;z-index:3;display:none}
+  .bar{position:absolute;top:10px;left:8px;z-index:3;display:none;gap:6px}
+  .bar button{box-shadow:0 1px 6px rgba(0,0,0,.2)}
   .maplibregl-popup-content{font-size:13px;line-height:1.6;max-width:280px;background:var(--bg);color:var(--ink)}
   .maplibregl-popup-anchor-top .maplibregl-popup-tip,.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
   .maplibregl-popup-anchor-top-right .maplibregl-popup-tip{border-bottom-color:var(--bg)}
@@ -84,17 +85,34 @@
   .maplibregl-ctrl-group .maplibregl-ctrl-icon,.maplibregl-ctrl-attrib-button{filter:var(--icon)}
   .maplibregl-ctrl.maplibregl-ctrl-attrib,.maplibregl-ctrl.maplibregl-ctrl-scale{background-color:var(--panel);color:var(--ink);border-color:var(--sub)}
   .maplibregl-ctrl-attrib a{color:var(--sub)}
+  .maplibregl-popup{z-index:2}  /* 画面が低くて収まらない時も、凡例より前に出す */
   .maplibregl-popup-content b{display:block;font-size:14px;margin-bottom:2px}
-  @media (max-width:640px){
-    .panel{max-width:none;left:8px;right:8px;top:46px}
-    .toggle{display:block}
+  @media (max-width:640px),(max-height:480px){
+    .panel{max-width:none;left:8px;right:8px;top:58px;max-height:calc(100% - 70px)}
+    .bar{display:flex}
+    /* 地図が隠れないよう、初めは閉じておく */
+    .panel:not(.open){display:none}
     .legend{left:8px;right:8px;bottom:78px;max-width:none;width:fit-content}
+  }
+  /* 指で押す端末では、押す所を大きくする */
+  @media (pointer:coarse){
+    select,button{min-height:40px;padding:6px 10px}
+    .bases,.jumps{gap:8px}
+    fieldset label{min-height:36px}
+    fieldset label input{width:20px;height:20px}
+    .fresh details summary{padding:8px 0}
+    .maplibregl-ctrl-group button{width:40px;height:40px;min-height:0;padding:0}
+    .maplibregl-popup-content{padding-right:40px}
+    .maplibregl-popup-close-button{width:40px;height:40px;font-size:20px}
   }
 </style>
 </head>
 <body>
 <div id="map"></div>
-<button class="toggle" id="toggle" aria-expanded="true">絞り込みを隠す</button>
+<div class="bar">
+  <button id="toggle" aria-expanded="false" aria-controls="panel">設定・絞り込み</button>
+  <button id="quick3d">立体にする</button>
+</div>
 <div class="panel" id="panel">
   <h1>全国 鳥獣出没マップ</h1>
   <p class="lead">自治体が公開している出没情報を 1 つの形式にそろえたものです。</p>
