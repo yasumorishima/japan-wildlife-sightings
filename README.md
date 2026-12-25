@@ -41,19 +41,19 @@
 
 <table>
   <tr>
-    <td align="center" width="50%"><a href="https://yasumorishima.github.io/japan-wildlife-sightings/?view=3d#8.2/39.6/140.35/-15/55"><img src="assets/3d-columns.png" alt="立体表示の画面（ダークモード）。秋田県の地図に、件数を高さにした六角形の柱が並び、獣種ごとに色が分かれている"></a><br><sub>引いた時: 柱の高さがその付近の件数（ダークモード）</sub></td>
+    <td align="center" width="50%"><a href="https://yasumorishima.github.io/japan-wildlife-sightings/?view=3d#8.2/39.6/140.35/-15/55"><img src="assets/3d-columns.jpg" alt="立体表示の画面（ダークモード）。秋田県の地図に、件数を高さにした六角形の柱が並び、獣種ごとに色が分かれている"></a><br><sub>引いた時: 柱の高さがその付近の件数（ダークモード）</sub></td>
     <td align="center" width="50%"><a href="https://yasumorishima.github.io/japan-wildlife-sightings/?view=3d#12.6/35.5/138.76/-20/65"><img src="assets/3d-terrain.png" alt="立体表示で拡大した画面。空中写真を貼った山と湖の地形の上に、出没地点を示す赤いピンが立っている"></a><br><sub>近づいた時: 山や谷の上に 1 件ずつのピン（空中写真）</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><a href="https://yasumorishima.github.io/japan-wildlife-sightings/?view=3d#9.6/35.45/138.7/-15/60"><img src="assets/3d-relief.png" alt="立体表示の画面（ライト）。富士山と周りの山並みが盛り上がった地図の上に、出没件数の柱が並ぶ"></a><br><sub>地図そのものも立体に（富士山の周辺。山の高さは強調しています）</sub></td>
+    <td align="center" colspan="2"><a href="https://yasumorishima.github.io/japan-wildlife-sightings/?view=3d#9.6/35.45/138.7/-15/60"><img src="assets/3d-relief.jpg" alt="立体表示の画面（ライト）。富士山と周りの山並みが盛り上がった地図の上に、出没件数の柱が並ぶ"></a><br><sub>地図そのものも立体に（富士山の周辺。山の高さは強調しています）</sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
     <td align="center" width="50%"><img src="assets/closeup.png" alt="拡大した地図。山あいに出没地点の赤い点と、件数の丸印が並ぶ"><br><sub>拡大すると 1 件ずつの点に分かれます</sub></td>
-    <td align="center" width="25%"><img src="assets/phone-map.png" alt="スマートフォンで地図ページを開いた画面。上に「設定・絞り込み」と「立体にする」のボタン、下に色の凡例がある"><br><sub>スマホでも使えます</sub></td>
-    <td align="center" width="25%"><img src="assets/phone-3d.png" alt="スマートフォンで立体表示にした画面。秋田県の山並みの上に件数の柱が並ぶ"><br><sub>「立体にする」を押した所。傾きと向きは 2 本指で</sub></td>
+    <td align="center" width="25%"><img src="assets/phone-map.jpg" alt="スマートフォンで地図ページを開いた画面。上に「設定・絞り込み」と「立体にする」のボタン、下に色の凡例がある"><br><sub>スマホでも使えます</sub></td>
+    <td align="center" width="25%"><img src="assets/phone-3d.jpg" alt="スマートフォンで立体表示にした画面。秋田県の山並みの上に件数の柱が並ぶ"><br><sub>「立体にする」を押した所。傾きと向きは 2 本指で</sub></td>
   </tr>
 </table>
 
