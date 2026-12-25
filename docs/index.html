@@ -67,6 +67,10 @@
   .fresh .stale{color:var(--stale);background:var(--stale-bg)}
   .fresh .frozen{color:var(--frozen);background:var(--frozen-bg)}
   .note a{color:inherit}
+  .legend{position:absolute;left:334px;bottom:12px;z-index:1;display:flex;flex-wrap:wrap;gap:2px 10px;max-width:calc(100% - 640px);
+    background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;line-height:1.6}
+  .legend:empty{display:none}
+  .legend span{display:flex;align-items:center;gap:4px;white-space:nowrap}
   .toggle{position:absolute;top:12px;left:12px;z-index:3;display:none}
   .maplibregl-popup-content{font-size:13px;line-height:1.6;max-width:280px;background:var(--bg);color:var(--ink)}
   .maplibregl-popup-anchor-top .maplibregl-popup-tip,.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
@@ -84,6 +88,7 @@
   @media (max-width:640px){
     .panel{max-width:none;left:8px;right:8px;top:46px}
     .toggle{display:block}
+    .legend{left:8px;right:8px;bottom:78px;max-width:none;width:fit-content}
   }
 </style>
 </head>
@@ -104,8 +109,9 @@
       <button data-mode="2d" aria-pressed="true">平面</button>
       <button data-mode="3d" aria-pressed="false">立体（3D）</button>
     </div>
-    <p class="scope" id="note3d" hidden>柱の高さは、その付近の<b>件数</b>です<span id="tallest-note" hidden>（いちばん高い柱が <b id="tallest">0</b> 件）</span>。色は獣種の内訳です。
-    近づくと柱が消え、山や谷の地形の上に 1 件ずつのピンが立ちます（高低差は 1.5 倍に強調）。
+    <p class="scope" id="note3d" hidden>柱の高さは、六角形 1 つの中の<b>件数</b>です<span id="tallest-note" hidden>（今の倍率でいちばん高い柱が <b id="tallest">0</b> 件）</span>。六角形の大きさは倍率で変わります。
+    市街地が見えるくらいまで近づくと、柱の代わりに 1 件ずつのピンが立ちます。
+    山は見やすいよう、実際より <b><span id="relief">1.5</span> 倍</b>高く描いています（引くほど強くなります）。
     向きと傾きは、右ドラッグか 2 本指で変えられます。</p>
   </fieldset>
 
@@ -145,6 +151,7 @@
 
   <p class="note" id="credit"></p>
 </div>
+<div class="legend" id="legend" aria-label="色と獣種の対応"></div>
 <script src="vendor/maplibre-gl.js"></script>
 <script src="app.js"></script>
 </body>
