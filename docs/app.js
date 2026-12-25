@@ -1,10 +1,12 @@
 /* 全国 鳥獣出没マップ
    背景は地理院タイルと NASA GIBS（どちらも鍵不要）。点は収録対象の出没情報。 */
 
+// 色は、どの 2 つを並べても見分けられる組を計算で選んだもの（OKLab の色差 ×100 が、普通の見え方で 15 以上、
+// 赤緑の色覚の違い（1 型・2 型）で 8 以上）。1 つ変えるとほかと近づくことがあるので、変える時は全組み合わせを測り直す
 const SPECIES = [
   ["tsukinowaguma", "ツキノワグマ", "#ef4444"],
-  ["higuma", "ヒグマ", "#7c2d12"],
-  ["bear", "クマ（種不明）", "#be185d"],
+  ["higuma", "ヒグマ", "#1e40af"],
+  ["bear", "クマ（種不明）", "#5e1608"],
   ["inoshishi", "イノシシ", "#f59e0b"],
   ["shika", "ニホンジカ", "#10b981"],
   ["kamoshika", "カモシカ", "#0ea5e9"],
@@ -80,6 +82,7 @@ function setBase(key) {
   document.querySelectorAll("#bases button").forEach(el => {
     el.setAttribute("aria-pressed", String(el.dataset.key === key));
   });
+  applySpeciesColors();
 }
 
 // 一覧に無い獣種は「その他・不明」として絞り込む（チェックを触ると消えて戻らないのを防ぐ）
@@ -357,9 +360,10 @@ function buildControls(years) {
   });
 }
 
-// 暗い背景で沈む色だけ、ダークモードでは明るくする
-const DARK_COLORS = { higuma: "#b87350", unknown: "#94a3b8" };
-const speciesColor = (key, color) => (isDark() && DARK_COLORS[key]) || color;
+// 暗い背景（ダークモード・空中写真・衛星）で使う色。書いていない獣種は明るい背景と同じ
+const DARK_COLORS = { higuma: "#3b5bff", bear: "#fde4c8", kamoshika: "#22d3ee", saru: "#c084fc", unknown: "#7c8797" };
+const darkBackdrop = () => isDark() || state.base === "photo" || state.base === "sat";
+const speciesColor = (key, color) => (darkBackdrop() && DARK_COLORS[key]) || color;
 const colorBySpecies = () => ["match", ["get", "s"],
   ...SPECIES.flatMap(([k, , c]) => [k, speciesColor(k, c)]), speciesColor("unknown", "#64748b")];
 
@@ -387,15 +391,23 @@ const hillshadePaint = () => ({
   "hillshade-accent-color": isDark() ? "#0b0f14" : "#5b6b52",
 });
 
+// 地図・凡例・絞り込みの色をそろえて塗り直す（明るさか背景を変えた時）
+function applySpeciesColors() {
+  document.querySelectorAll("#species .swatch").forEach(el => {
+    el.style.background = speciesColor(el.dataset.key, el.dataset.color);
+  });
+  updateLegend();
+  if (map.getLayer("points")) map.setPaintProperty("points", "circle-color", colorBySpecies());
+  for (const id of ["columns", "pins"]) {
+    if (map.getLayer(id)) map.setPaintProperty(id, "fill-extrusion-color", colorBySpecies());
+  }
+}
+
 function applyTheme() {
   const chosen = document.documentElement.dataset.theme || "auto";
   document.querySelectorAll("#themes button").forEach(el => {
     el.setAttribute("aria-pressed", String(el.dataset.theme === chosen));
   });
-  document.querySelectorAll("#species .swatch").forEach(el => {
-    el.style.background = speciesColor(el.dataset.key, el.dataset.color);
-  });
-  updateLegend();
   if (map.getLayer("bg")) map.setPaintProperty("bg", "background-color", isDark() ? "#141a22" : "#eef2f6");
   if (map.getLayer("base-" + state.base)) {
     for (const [k, v] of Object.entries(basePaint(state.base))) map.setPaintProperty("base-" + state.base, k, v);
@@ -403,10 +415,7 @@ function applyTheme() {
   if (map.getLayer("hillshade")) {
     for (const [k, v] of Object.entries(hillshadePaint())) map.setPaintProperty("hillshade", k, v);
   }
-  if (map.getLayer("points")) map.setPaintProperty("points", "circle-color", colorBySpecies());
-  for (const id of ["columns", "pins"]) {
-    if (map.getLayer(id)) map.setPaintProperty(id, "fill-extrusion-color", colorBySpecies());
-  }
+  applySpeciesColors();
 }
 systemDark.addEventListener("change", applyTheme);
 document.querySelectorAll("#themes button").forEach(el => el.addEventListener("click", () => {
