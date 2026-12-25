@@ -43,6 +43,9 @@ const state = {
   mode: new URLSearchParams(location.search).get("view") === "3d" ? "3d" : "2d",
 };
 
+// 全国が画面に入る倍率（狭い画面では引く）
+const NATION = { center: [138, 37.6], zoom: innerWidth <= 640 ? 3.9 : 4.6 };
+
 const map = new maplibregl.Map({
   container: "map",
   style: {
@@ -52,8 +55,7 @@ const map = new maplibregl.Map({
     sources: {},
     layers: [{ id: "bg", type: "background", paint: { "background-color": "#eef2f6" } }],
   },
-  center: [138.5, 37.6],
-  zoom: 4.6,
+  ...NATION,
   maxZoom: 17,
   maxPitch: 70,
   hash: true,
@@ -250,6 +252,7 @@ function setMode(mode, move = true) {
   document.querySelectorAll("#modes button").forEach(el => {
     el.setAttribute("aria-pressed", String(el.dataset.mode === mode));
   });
+  document.getElementById("quick3d").textContent = on ? "平面にする" : "立体にする";
   document.getElementById("note3d").hidden = !on;
   const url = new URL(location.href);
   on ? url.searchParams.set("view", "3d") : url.searchParams.delete("view");
@@ -257,6 +260,29 @@ function setMode(mode, move = true) {
   columns.level = null;
   updateColumns();
   if (move) map.easeTo({ pitch: on ? 55 : 0, bearing: on ? -15 : 0, duration: 900 });
+}
+
+// 狭い画面でのパネルの開け閉め（広い画面では常に出ている）
+function openPanel(open) {
+  document.getElementById("panel").classList.toggle("open", open);
+  const toggle = document.getElementById("toggle");
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.textContent = open ? "閉じて地図を見る" : "設定・絞り込み";
+}
+
+// 吹き出しが画面の端・上のボタン・下の凡例に掛かる時は、全体が見える所まで地図を動かす
+function showPopup(lngLat, html) {
+  const popup = new maplibregl.Popup({ maxWidth: "300px" }).setLngLat(lngLat).setHTML(html).addTo(map);
+  const r = popup.getElement().getBoundingClientRect(), box = map.getContainer().getBoundingClientRect();
+  const narrow = matchMedia("(max-width:640px),(max-height:480px)").matches;
+  const legend = document.getElementById("legend").getBoundingClientRect();
+  const left = narrow ? 8 : document.getElementById("panel").getBoundingClientRect().right + 8;
+  const right = box.right - 60, top = narrow ? 60 : 8;   // 右は拡大・縮小のボタンの分
+  const bottom = (legend.height ? legend.top : box.bottom) - 8;
+  const maxRight = r.width > right - left ? box.right - 8 : right;
+  const dx = r.left < left ? r.left - left : r.right > maxRight ? r.right - maxRight : 0;
+  const dy = r.top < top ? r.top - top : r.bottom > bottom ? r.bottom - bottom : 0;
+  if (dx || dy) map.panBy([dx, dy], { duration: 300 });
 }
 
 function buildControls(years) {
@@ -312,21 +338,22 @@ function buildControls(years) {
     ["山梨県", [138.60, 35.62], 8.8],
     ["北海道", [142.20, 43.30], 6.8],
     ["富士五湖", [138.76, 35.50], 12.4],
-    ["全国", [138.5, 37.6], 4.6],
+    ["全国", NATION.center, NATION.zoom],
   ]) {
     const b = document.createElement("button");
     b.textContent = label;
-    b.addEventListener("click", () => map.easeTo({ center, zoom, duration: 900 }));
+    b.addEventListener("click", () => {
+      openPanel(false);
+      map.easeTo({ center, zoom, duration: 900 });
+    });
     jumps.appendChild(b);
   }
 
-  const toggle = document.getElementById("toggle");
-  toggle.addEventListener("click", () => {
-    const panel = document.getElementById("panel");
-    const open = panel.style.display !== "none";
-    panel.style.display = open ? "none" : "block";
-    toggle.setAttribute("aria-expanded", String(!open));
-    toggle.textContent = open ? "絞り込みを出す" : "絞り込みを隠す";
+  document.getElementById("toggle").addEventListener("click", () =>
+    openPanel(!document.getElementById("panel").classList.contains("open")));
+  document.getElementById("quick3d").addEventListener("click", () => {
+    openPanel(false);
+    setMode(state.mode === "3d" ? "2d" : "3d");
   });
 }
 
@@ -406,7 +433,7 @@ map.on("load", async () => {
   map.addLayer({
     id: "clusters", type: "circle", source: "sightings", filter: ["has", "point_count"],
     paint: {
-      "circle-color": ["step", ["get", "point_count"], "#fca5a5", 50, "#f87171", 300, "#dc2626"],
+      "circle-color": ["step", ["get", "point_count"], "#d94848", 50, "#c22f2f", 300, "#991b1b"],
       "circle-radius": ["step", ["get", "point_count"], 13, 50, 18, 300, 25],
       "circle-opacity": 0.85,
       "circle-stroke-width": 1.5, "circle-stroke-color": "#ffffff",
@@ -473,13 +500,11 @@ map.on("load", async () => {
       ["日付", p.d], ["獣種", labelOf(SPECIES, p.s)], ["区分", labelOf(CATEGORY, p.c)],
       ["場所", [p.p, p.m].filter(Boolean).join(" ")], ["頭数", p.n],
     ].filter(([, v]) => v);
-    new maplibregl.Popup({ maxWidth: "300px" })
-      .setLngLat(p.lon === undefined ? e.features[0].geometry.coordinates : [p.lon, p.lat])
-      .setHTML(`<b>${p.d}</b>` +
+    showPopup(p.lon === undefined ? e.features[0].geometry.coordinates : [p.lon, p.lat],
+      `<b>${p.d}</b>` +
         rows.slice(1).map(([k, v]) => `${k}: ${escapeHtml(v)}<br>`).join("") +
         (p.t ? `<div style="margin-top:4px;color:var(--sub)">${escapeHtml(p.t)}</div>` : "") +
-        (p.a ? `<div style="margin-top:6px;font-size:11px;color:var(--sub)">出典: ${escapeHtml(p.a)}</div>` : ""))
-      .addTo(map);
+        (p.a ? `<div style="margin-top:6px;font-size:11px;color:var(--sub)">出典: ${escapeHtml(p.a)}</div>` : ""));
   };
   map.on("click", "points", showPoint);
   map.on("click", "pins", showPoint);
@@ -491,13 +516,11 @@ map.on("load", async () => {
   map.on("click", "columns", e => {
     const c = columns.cells.get(e.features[0].properties.key);
     if (!c) return;
-    new maplibregl.Popup({ maxWidth: "300px" })
-      .setLngLat([lonOf(c.x), latOf(c.y)])
-      .setHTML(`<b>${c.total.toLocaleString("ja-JP")} 件</b>${escapeHtml([...c.prefs].join("・"))}<br>` +
+    showPopup([lonOf(c.x), latOf(c.y)],
+      `<b>${c.total.toLocaleString("ja-JP")} 件</b>${escapeHtml([...c.prefs].join("・"))}<br>` +
         SPECIES.filter(([k]) => c.species[k])
           .map(([k, label]) => `${label}: ${c.species[k].toLocaleString("ja-JP")}<br>`).join("") +
-        `<div style="margin-top:4px;color:var(--sub)">${c.from} 〜 ${c.to}</div>`)
-      .addTo(map);
+        `<div style="margin-top:4px;color:var(--sub)">出没日: ${c.from} 〜 ${c.to}</div>`);
   });
   for (const layer of ["points", "clusters", "columns", "pins"]) {
     map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
