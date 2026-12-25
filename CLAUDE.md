@@ -26,11 +26,10 @@
   エラー本文やログは載せない（公開の場所なので）。失敗しても run は落とさない（2026-12-04）
 - `shadow.py` — 変更前と変更後のコードに同じ取得結果を読ませ、段ごとの違いを件数だけで出す（PR で `shadow` ワークフローが回す）
 - `build_map.py` — `docs/data/sightings.min.geojson` を作る（1 地点 1 行。日次の差分を小さく保つため）
-- `build_stl.py` — README に埋め込む回せる模型（```stl、秋田県の地形と直近 1 年の件数の柱）を作り直す。日次実行が毎日動かし、
-  README の `stl:start`〜`stl:end` の間だけを書き換える（手で直さない・手元で作り直した分は commit しない）。標高は `assets/stl_terrain.json`。
-  README はこの部分だけで約 200KB・1,800 行あるので、読む時は `sed '/stl:start/,/stl:end/d' README.md` で飛ばす
 - `build_kaggle.py` — Kaggle に上げる一式を `_kaggle/`（git 管理外）に作る。列の説明 `COLUMNS` と CSV の見出しが違うと失敗する
 - `kaggle_published.py` / `kaggle/` — Kaggle の版との突き合わせと、データセットのメタデータ・説明文（`description.md`）
+- README には地図の画像と、本物の地図へのリンクだけを置く。GitHub の ```stl は色も地名も無く何か伝わらず（オーナーの指摘）、
+  ```geojson は色の指定が効かず初期表示が日本に合わなかったので、どちらも使わない（2026-12-25）
 - `docs/` — MapLibre の地図ページ（`docs/vendor/` に同梱、外部 CDN は使わない）。立体表示（`?view=3d`）は引いた時に
   六角形のマスごとの件数の柱、近づくと地理院の標高タイルの地形に 1 件ずつのピン。明るさは自動・ライト・ダーク
   （画面の確かめ方は `.claude/skills/verify/SKILL.md`。ダークの色は `index.html` の 2 か所に同じものを書いてある。片方だけ直さない）
