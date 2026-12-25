@@ -18,6 +18,15 @@ const CATEGORY = [
   ["injury", "人身被害"], ["capture", "捕獲"], ["unknown", "不明"],
 ];
 
+// 地図を開いたときに出す年。いちばん新しい年を出すが、件数がまだ少ない年の初めは
+// ほとんど空の地図になるので、300 件たまるまでは前の年にする
+function firstYear(dates) {
+  const n = {};
+  for (const d of dates) if (d) n[d.slice(0, 4)] = (n[d.slice(0, 4)] || 0) + 1;
+  const years = Object.keys(n).sort().reverse();
+  return years.find(y => n[y] >= 300) || years[0] || "";
+}
+
 // 昨日の日付（GIBS の日次タイルは当日ぶんが揃っていないことがある）
 const gibsDate = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 
@@ -492,9 +501,8 @@ map.on("load", async () => {
 
   const years = [...new Set(data.features.map(f => f.properties.d.slice(0, 4)))]
     .filter(Boolean).sort().reverse();
-  // 初めは今年だけを出す（今年の点が無ければいちばん新しい年）。「すべて」に切り替えられる
-  const thisYear = String(new Date(Date.now() + 9 * 36e5).getUTCFullYear());
-  state.year = years.includes(thisYear) ? thisYear : (years[0] || "");
+  // 初めはいちばん新しい年だけを出す。「すべて」に切り替えられる
+  state.year = firstYear(data.features.map(f => f.properties.d));
   buildControls(years);
   applyTheme();
   applyFilter();
