@@ -126,7 +126,10 @@ function applyFilter() {
 // 今出ている獣種の色。絞り込みのパネルを閉じていても色の意味が分かるように、地図の下に出す
 function updateLegend() {
   const shown = new Set((state.feats || []).map(ft => speciesKey(ft.properties.s)));
-  document.getElementById("legend").innerHTML = SPECIES.filter(([k]) => shown.has(k))
+  // 年の初めは前の年を出すので、いつの出没を見ているのかを必ず書く
+  const period = state.year ? `${state.year} 年` : "全期間";
+  document.getElementById("period").textContent = period;
+  document.getElementById("legend").innerHTML = `<b>${period}</b>` + SPECIES.filter(([k]) => shown.has(k))
     .map(([k, label, c]) => `<span><i class="swatch" style="background:${speciesColor(k, c)}"></i>${label}</span>`).join("");
 }
 
