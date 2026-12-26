@@ -18,14 +18,22 @@ const CATEGORY = [
   ["injury", "人身被害"], ["capture", "捕獲"], ["unknown", "不明"],
 ];
 
-// 地図を開いたときに出す年。いちばん新しい年を出すが、件数がまだ少ない年の初めは
-// ほとんど空の地図になるので、300 件たまるまでは前の年にする
-function firstYear(dates) {
-  const n = {};
-  for (const d of dates) if (d) n[d.slice(0, 4)] = (n[d.slice(0, 4)] || 0) + 1;
-  const years = Object.keys(n).sort().reverse();
-  return years.find(y => n[y] >= 300) || years[0] || "";
+const getJson = async url => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(url + " " + res.status);
+  return res.json();
+};
+// 全期間のデータは大きい（gzip で約 2MB）ので、年を切り替えた時に初めて読む
+let allData = null;
+const loadAll = () => allData ??= getJson("data/sightings.min.geojson").catch(e => { allData = null; throw e; });
+// 最初に出す 1 年分だけの小さいファイル（build_map.py が年を選んで作る）。背景地図を待たずに読み始める
+const loading = getJson("data/first.min.geojson").catch(loadAll);
+
+function showLoading(failed) {
+  document.getElementById("count").textContent = failed ? "—" : "…";
+  document.getElementById("period").textContent = failed ? "読み込めませんでした。ページを再読み込みしてください" : "読み込み中";
 }
+loading.catch(() => showLoading(true));
 
 // 昨日の日付（GIBS の日次タイルは当日ぶんが揃っていないことがある）
 const gibsDate = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
@@ -110,6 +118,8 @@ function filterExpression() {
 function applyFilter() {
   const src = map.getSource("sightings");
   if (!src || !window.__all) return;
+  // 選んだ年のデータがまだ来ていない（1 年分だけのまま絞ると 0 件に見えてしまう）
+  if (state.loadedYear && state.year !== state.loadedYear) return;
   const sp = state.species, ca = state.category, yr = state.year;
   const feats = window.__all.features.filter(ft => {
     const p = ft.properties;
@@ -341,7 +351,17 @@ function buildControls(years) {
     sel.appendChild(o);
   }
   sel.value = state.year;
-  sel.addEventListener("change", e => { state.year = e.target.value; applyFilter(); });
+  sel.addEventListener("change", async e => {
+    state.year = e.target.value;
+    if (state.loadedYear && state.year !== state.loadedYear) {
+      showLoading();
+      try {
+        window.__all = await loadAll();
+        state.loadedYear = null;
+      } catch (err) { showLoading(true); return; }
+    }
+    applyFilter();
+  });
 
   const jumps = document.getElementById("jumps");
   // 収録している地域だけを回れるようにする（他県はデータが無く、白紙に見えるため）
@@ -442,13 +462,13 @@ map.on("load", async () => {
   applyTheme();
   setBase(state.base);
 
-  const res = await fetch("data/sightings.min.geojson");
-  const data = await res.json();
+  const data = await loading;
   window.__all = data;
   showFreshness();
 
   map.addSource("sightings", {
-    type: "geojson", data, cluster: true, clusterRadius: 46, clusterMaxZoom: 11,
+    // 中身は applyFilter が入れる。全期間を先に入れると、まとめ直しが 2 回走って遅い
+    type: "geojson", data: { type: "FeatureCollection", features: [] }, cluster: true, clusterRadius: 46, clusterMaxZoom: 11,
   });
 
   map.addLayer({
@@ -502,10 +522,11 @@ map.on("load", async () => {
   }
   map.on("zoomend", updateColumns);
 
-  const years = [...new Set(data.features.map(f => f.properties.d.slice(0, 4)))]
+  const years = data.years || [...new Set(data.features.map(f => f.properties.d.slice(0, 4)))]
     .filter(Boolean).sort().reverse();
-  // 初めはいちばん新しい年だけを出す。「すべて」に切り替えられる
-  state.year = firstYear(data.features.map(f => f.properties.d));
+  // 初めは 1 年分だけを出す（年の初めは前の年）。「すべて」に切り替えられる
+  state.year = data.year || years[0] || "";
+  state.loadedYear = data.year || null;
   buildControls(years);
   applyTheme();
   applyFilter();

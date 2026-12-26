@@ -26,7 +26,8 @@
   エラー本文やログは載せない（公開の場所なので）。失敗しても run は落とさない（2026-12-04）
   年度ごとに公開場所が変わる出典は `sources.json` の `rollover`（期日と、やること）で知らせる。対応したら期日を翌年に進める（2026-12-26）
 - `shadow.py` — 変更前と変更後のコードに同じ取得結果を読ませ、段ごとの違いを件数だけで出す（PR で `shadow` ワークフローが回す）
-- `build_map.py` — `docs/data/sightings.min.geojson` を作る（1 地点 1 行。日次の差分を小さく保つため）
+- `build_map.py` — 地図用の `docs/data/sightings.min.geojson`（全期間）と `first.min.geojson`（最初に出す 1 年分。どの年かもここで決める）を作る
+  （1 地点 1 行。日次の差分を小さく保つため）。地図は 1 年分を先に出し、全期間は年を切り替えた時に読む（2026-12-26）
 - `build_kaggle.py` — Kaggle に上げる一式を `_kaggle/`（git 管理外）に作る。列の説明 `COLUMNS` と CSV の見出しが違うと失敗する
 - `kaggle_published.py` / `kaggle/` — Kaggle の版との突き合わせと、データセットのメタデータ・説明文（`description.md`）
 - README には地図の画像と、本物の地図へのリンクだけを置く。GitHub の ```stl は色も地名も無く何か伝わらず（オーナーの指摘）、
