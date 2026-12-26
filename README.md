@@ -302,7 +302,7 @@ AND で絞られ、実際に存在するレイヤが返ってきません（こ�
 表示すべき出典は [`docs/THIRD-PARTY-NOTICES.txt`](docs/THIRD-PARTY-NOTICES.txt) にまとめています。
 
 ```bash
-python3 build_map.py            # docs/data/sightings.min.geojson を作り直す
+python3 build_map.py            # docs/data/ の地図用データ（全期間と、最初に出す 1 年分）を作り直す
 python3 -m http.server -d docs  # 手元で見る
 ```
 
