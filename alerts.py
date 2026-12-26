@@ -5,6 +5,7 @@
 - 開いている issue があれば本文を最新にする（編集は通知が飛ばない）。コメントは
   警告の顔ぶれ（どの出典が・どの種類で）が変わった時だけ付ける。日数や件数が
   変わっただけでは付けない。
+- 年度ごとに公開場所が変わる出典は、期日（sources.json の `rollover`）を過ぎたら知らせる。
 - 警告が無く run が成功したら「復旧」とコメントして閉じる。
 
 issue は公開の場所なので、載せるのは出典 id・県・種類・日数・例外の種類名だけにする。
@@ -76,6 +77,17 @@ def build_alerts(summary: dict, failed: bool) -> list[dict]:
     return out
 
 
+def rollover_alerts(sources: list[dict], generated_at: str | None) -> list[dict]:
+    """年度ごとに公開場所が変わる出典を、期日を過ぎたら知らせる（sources.json の `rollover`）。
+
+    古い年度のファイルは残るので取得は成功し続け、ほかの警告には掛からない。対応したら期日を次の年度に進める。
+    """
+    today = (generated_at or "")[:10]
+    return [{"key": f"rollover:{s['id']}:{s['rollover']['after']}",
+             "text": f"`{s['id']}`（{s['pref']}）: 新しい年度の公開場所を確かめる時期です。{s['rollover']['todo']}。"}
+            for s in sources if s.get("rollover") and today > s["rollover"]["after"]]
+
+
 def signature(alerts: list[dict]) -> str:
     return ",".join(sorted(a["key"] for a in alerts))
 
@@ -126,7 +138,9 @@ def main() -> int:
     failed = os.environ.get("JOB_STATUS", "success") != "success"
     path = ROOT / "data" / "summary.json"
     summary = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    alerts = build_alerts(summary, failed)
+    sources = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
+    alerts = build_alerts(summary, failed) + rollover_alerts(
+        sources["sources"] if isinstance(sources, dict) else sources, summary.get("generated_at"))
 
     found = gh(f"repos/{repo}/issues?labels={LABEL}&state=open&per_page=10")
     found = [i for i in found if "pull_request" not in i]

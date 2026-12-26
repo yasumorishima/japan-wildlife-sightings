@@ -46,6 +46,16 @@ class BuildAlertsTest(unittest.TestCase):
         self.assertEqual(keys, ["run-failed", "unreached:n", "frozen-missing:f"])
 
 
+class RolloverTest(unittest.TestCase):
+    def test_only_after_the_day(self):
+        s = [{"id": "a", "pref": "テスト県", "rollover": {"after": "2027-04-30", "todo": "足す"}},
+             {"id": "b", "pref": "テスト県"}]
+        self.assertEqual(alerts.rollover_alerts(s, "2027-04-30T05:00:00+09:00"), [])
+        self.assertEqual(alerts.rollover_alerts(s, None), [])
+        a = alerts.rollover_alerts(s, "2027-05-01T05:00:00+09:00")
+        self.assertEqual([x["key"] for x in a], ["rollover:a:2027-04-30"])
+
+
 class PlanTest(unittest.TestCase):
     def setUp(self):
         self.a = alerts.build_alerts({"generated_at": GEN, "sources": [held("a")]}, False)

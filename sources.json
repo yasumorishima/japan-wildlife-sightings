@@ -4,6 +4,7 @@
   "sources": [
     {
       "id": "akita-kumadas",
+      "rollover": {"after": "2027-04-30", "todo": "リソースが作り直されて URL が変わっていないか見る（今の URL のファイルは 2026-04-02 に作られた）"},
       "pref_code": "05",
       "pref": "秋田県",
       "adapter": "csv",
@@ -877,6 +878,7 @@
     },
     {
       "id": "kashiwazaki-boar",
+      "rollover": {"after": "2027-04-30", "todo": "令和9年度のレイヤを layer_urls に足す"},
       "pref_code": "15",
       "pref": "新潟県",
       "adapter": "arcgis",
@@ -1034,6 +1036,7 @@
     },
     {
       "id": "sendai-bear",
+      "rollover": {"after": "2027-04-30", "todo": "令和9年度の CSV を urls に足す"},
       "pref_code": "04",
       "pref": "宮城県",
       "adapter": "csv",
@@ -1078,6 +1081,7 @@
     },
     {
       "id": "miyagi-bear-r8",
+      "rollover": {"after": "2027-04-30", "todo": "令和9年度の掲載ページを新しい出典として足す"},
       "pref_code": "04",
       "pref": "宮城県",
       "adapter": "xlsx",
