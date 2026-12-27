@@ -14,8 +14,8 @@ const SPECIES = [
   ["unknown", "その他・不明", "#64748b"],
 ];
 const CATEGORY = [
-  ["sighting", "目撃・出没"], ["trace", "痕跡"], ["damage", "被害"],
-  ["injury", "人身被害"], ["capture", "捕獲"], ["unknown", "不明"],
+  ["sighting", "目撃・出没"], ["trace", "足あと・ふんなどの痕跡"], ["damage", "被害"],
+  ["injury", "人がけがをした被害"], ["capture", "捕獲"], ["unknown", "不明"],
 ];
 
 const getJson = async url => {
@@ -32,6 +32,7 @@ const loading = getJson("data/first.min.geojson").catch(loadAll);
 function showLoading(failed) {
   document.getElementById("count").textContent = failed ? "—" : "…";
   document.getElementById("period").textContent = failed ? "読み込めませんでした。ページを再読み込みしてください" : "読み込み中";
+  document.getElementById("latest").textContent = "";
 }
 loading.catch(() => showLoading(true));
 
@@ -62,30 +63,61 @@ const state = {
   mode: new URLSearchParams(location.search).get("view") === "3d" ? "3d" : "2d",
 };
 
+const $ = id => document.getElementById(id);
+const phone = matchMedia("(max-width:760px)");
+const num = n => n.toLocaleString("ja-JP");
+
 // 全国が画面に入る倍率（狭い画面では引く）
-const NATION = { center: [138, 37.6], zoom: innerWidth <= 640 ? 3.9 : 4.6 };
+const nation = () => {
+  const { clientWidth: w, clientHeight: h } = $("map");
+  // 経度 17.5 度・緯度 30.5〜45.8 度（メルカトルの座標で 0.0555）が入る倍率
+  const fit = Math.log2(Math.min((w - 40) / (17.5 / 360 * 512), (h - 40) / (0.0555 * 512)));
+  return { center: [137.6, 38], zoom: Math.min(4.9, Math.max(3.4, fit || 0)) };
+};
 
-const map = new maplibregl.Map({
-  container: "map",
-  style: {
-    version: 8,
-    // クラスタの数字を描くのに字形が要る。外部 CDN に貼らず 1 ファイルだけ同梱している。
-    glyphs: "vendor/fonts/{fontstack}/{range}.pbf",
-    sources: {},
-    layers: [{ id: "bg", type: "background", paint: { "background-color": "#eef2f6" } }],
-  },
-  ...NATION,
-  maxZoom: 17,
-  maxPitch: 70,
-  hash: true,
-  canvasContextAttributes: { antialias: true },
-});
-map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
-map.addControl(new maplibregl.ScaleControl({ maxWidth: 120 }), "bottom-right");
-map.addControl(new maplibregl.GeolocateControl({ trackUserLocation: false }), "top-right");
+// WebGL が使えないブラウザでは地図を作れない。その時も、件数と「載っている地域」は出す
+const map = (() => {
+  try {
+    return new maplibregl.Map({
+      container: "map",
+      style: {
+        version: 8,
+        // クラスタの数字を描くのに字形が要る。外部 CDN に貼らず 1 ファイルだけ同梱している。
+        glyphs: "vendor/fonts/{fontstack}/{range}.pbf",
+        sources: {},
+        layers: [{ id: "bg", type: "background", paint: { "background-color": "#eef2f6" } }],
+      },
+      ...nation(),
+      maxZoom: 17,
+      maxPitch: 70,
+      hash: true,
+      canvasContextAttributes: { antialias: true },
+    });
+  } catch (e) {
+    console.warn(e);
+    return null;
+  }
+})();
+if (map) {
+  map.addControl(new maplibregl.ScaleControl({ maxWidth: 120 }), "bottom-right");
+  map.addControl(new maplibregl.GeolocateControl({ trackUserLocation: false }), "bottom-right");
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+  // 狭い画面では、地図を回した時だけ方位のボタンを出す（押すと元の向きに戻る）
+  const turned = () => document.body.classList.toggle("turned", map.getBearing() !== 0 || map.getPitch() !== 0);
+  map.on("rotateend", turned);
+  map.on("pitchend", turned);
+} else {
+  $("nomap").hidden = false;
+  document.body.classList.add("no-map");
+}
 
+let styled = false;   // 地図の用意ができる前に押されたら、値だけ覚えておく
 function setBase(key) {
   state.base = key;
+  document.querySelectorAll("#bases button").forEach(el => {
+    el.setAttribute("aria-pressed", String(el.dataset.key === key));
+  });
+  if (!styled) return;
   for (const k of Object.keys(BASES)) {
     if (map.getLayer("base-" + k)) map.removeLayer("base-" + k);
     if (map.getSource("base-" + k)) map.removeSource("base-" + k);
@@ -96,9 +128,6 @@ function setBase(key) {
   });
   const before = ["hillshade", "clusters", "columns"].find(id => map.getLayer(id));
   map.addLayer({ id: "base-" + key, type: "raster", source: "base-" + key, paint: basePaint(key) }, before);
-  document.querySelectorAll("#bases button").forEach(el => {
-    el.setAttribute("aria-pressed", String(el.dataset.key === key));
-  });
   applySpeciesColors();
 }
 
@@ -106,41 +135,106 @@ function setBase(key) {
 const KNOWN_SPECIES = new Set(SPECIES.map(s => s[0]));
 const speciesKey = s => (KNOWN_SPECIES.has(s) ? s : "unknown");
 
-function filterExpression() {
-  const f = ["all",
-    ["in", ["get", "s"], ["literal", [...state.species]]],
-    ["in", ["get", "c"], ["literal", [...state.category]]],
-  ];
-  if (state.year) f.push(["==", ["slice", ["get", "d"], 0, 4], state.year]);
-  return f;
-}
-
 function applyFilter() {
-  const src = map.getSource("sightings");
-  if (!src || !window.__all) return;
+  if (!window.__all) return;
   // 選んだ年のデータがまだ来ていない（1 年分だけのまま絞ると 0 件に見えてしまう）
   if (state.loadedYear && state.year !== state.loadedYear) return;
   const sp = state.species, ca = state.category, yr = state.year;
-  const feats = window.__all.features.filter(ft => {
-    const p = ft.properties;
-    return sp.has(speciesKey(p.s)) && ca.has(p.c) && (!yr || p.d.slice(0, 4) === yr);
-  });
-  src.setData({ type: "FeatureCollection", features: feats });
-  document.getElementById("count").textContent = feats.length.toLocaleString("ja-JP");
+  const ofYear = window.__all.features.filter(ft => !yr || ft.properties.d.slice(0, 4) === yr);
+  const feats = ofYear.filter(({ properties: p }) => sp.has(speciesKey(p.s)) && ca.has(p.c));
   state.feats = feats;
-  updateLegend();
+  $("count").textContent = $("count2").textContent = num(feats.length);
+  // 年の初めは前の年を出すので、いつの記録を見ているのかを必ず書く
+  $("period").textContent = `件（${yr ? yr + "年" : "すべての年"}）`;
+  const latest = feats.reduce((a, ft) => (ft.properties.d > a ? ft.properties.d : a), "");
+  $("latest").textContent = latest ? `最新の記録は${yr ? dayOf(latest) : latest.slice(0, 4) + "年" + dayOf(latest)}` : "";
+  updateCounts(ofYear);
+  updateJumps(feats);
+  if (!map || !map.getSource("sightings")) return;
+  closeCard();
+  map.getSource("sightings").setData({ type: "FeatureCollection", features: feats });
   columns.level = null;
   updateColumns();
 }
 
-// 今出ている獣種の色。絞り込みのパネルを閉じていても色の意味が分かるように、地図の下に出す
-function updateLegend() {
-  const shown = new Set((state.feats || []).map(ft => speciesKey(ft.properties.s)));
-  // 年の初めは前の年を出すので、いつの出没を見ているのかを必ず書く
-  const period = state.year ? `${state.year} 年` : "全期間";
-  document.getElementById("period").textContent = period;
-  document.getElementById("legend").innerHTML = `<b>${period}</b>` + SPECIES.filter(([k]) => shown.has(k))
-    .map(([k, label, c]) => `<span><i class="swatch" style="background:${speciesColor(k, c)}"></i>${label}</span>`).join("");
+const dayOf = d => `${+d.slice(5, 7)}月${+d.slice(8, 10)}日`;
+
+// 動物・記録の種類ごとの件数。その年に 1 件も無いものは行を出さない
+function updateCounts(ofYear) {
+  const tally = pick => {
+    const n = {};
+    for (const { properties: p } of ofYear) { const k = pick(p); if (k) n[k] = (n[k] || 0) + 1; }
+    return n;
+  };
+  const all = { species: tally(p => speciesKey(p.s)), category: tally(p => p.c) };
+  // 件数は、もう一方の絞り込みに合わせる（被害だけを選ぶと、動物の右は被害の件数になる）
+  const now = {
+    species: tally(p => state.category.has(p.c) && speciesKey(p.s)),
+    category: tally(p => state.species.has(speciesKey(p.s)) && p.c),
+  };
+  const top = Math.max(1, ...Object.values(now.species));
+  for (const kind of ["species", "category"]) {
+    const rows = [...document.querySelectorAll(`#${kind} label`)];
+    for (const row of rows) {
+      const n = now[kind][row.dataset.key] || 0;
+      row.hidden = !all[kind][row.dataset.key];
+      row.style.display = row.hidden ? "none" : "";
+      row.querySelector(".num").textContent = num(n);
+      const bar = row.querySelector(".bar i");
+      if (bar) { bar.style.width = n / top * 100 + "%"; bar.style.minWidth = n ? "" : "0"; }
+    }
+    // 件数の多い順に並べる
+    if (kind === "species") {
+      rows.sort((a, b) => (all.species[b.dataset.key] || 0) - (all.species[a.dataset.key] || 0))
+        .forEach(row => row.parentNode.appendChild(row));
+    }
+  }
+  const off = CATEGORY.filter(([k]) => all.category[k] && !state.category.has(k)).length;
+  $("category-note").textContent = off ? "一部だけ" : "すべて";
+}
+
+// 記録の出どころが市町村ならその名前、県ならその県名（帰属表示が「…、裾野市」のような形のこともある）
+const areaOf = p => (/^(?:.*、)?([^、（）]+[市町村])$/.exec(p.a || "") || [null, p.p])[1];
+
+// 記録のある地域だけを、件数の多い順に回れるようにする（ほかの県はデータが無く、白紙に見えるため）
+function updateJumps(feats) {
+  const prefs = new Map();
+  for (const ft of feats) {
+    const p = ft.properties;
+    let g = prefs.get(p.p);
+    if (!g) prefs.set(p.p, g = { n: 0, areas: {}, lon: [], lat: [] });
+    g.n++;
+    g.areas[areaOf(p)] = (g.areas[areaOf(p)] || 0) + 1;
+    g.lon.push(ft.geometry.coordinates[0]);
+    g.lat.push(ft.geometry.coordinates[1]);
+  }
+  const chip = (label, n, go) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `${escapeHtml(label)} <span class="num">${num(n)}</span>`;
+    b.addEventListener("click", go);
+    return b;
+  };
+  const chips = [chip("全国", feats.length, () => {
+    closeCard();
+    if (map) map.easeTo({ ...nation(), duration: 900 });
+  })];
+  for (const [pref, g] of [...prefs].sort((a, b) => b[1].n - a[1].n)) {
+    const names = Object.entries(g.areas).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+    const label = names.includes(pref) ? pref
+      : names.length < 3 ? names.join("・") : names[0] + "など";
+    // 位置の誤りで 1 件だけ遠くにあることがあるので、端の 1% は範囲に入れない
+    const range = v => { v.sort((a, b) => a - b); const k = Math.floor(v.length / 100); return [v[k], v[v.length - 1 - k]]; };
+    const [w, e] = range(g.lon), [s, n] = range(g.lat);
+    chips.push(chip(label, g.n, () => {
+      closeCard();
+      if (map) map.fitBounds([[w, s], [e, n]], {
+        padding: phone.matches ? { top: 76, bottom: 30, left: 30, right: 30 } : 60,
+        maxZoom: 10.5, duration: 900, pitch: map.getPitch(), bearing: map.getBearing(),
+      });
+    }));
+  }
+  $("jumps").replaceChildren(...chips);
 }
 
 /* ---- 立体表示 ----
@@ -270,6 +364,7 @@ function updateColumns() {
 function setMode(mode, move = true) {
   state.mode = mode;
   const on = mode === "3d";
+  if (!map || !map.getLayer("pins")) return;
   if (!on) map.setTerrain(null);
   map.setLayoutProperty("hillshade", "visibility", on ? "visible" : "none");
   for (const id of ["clusters", "cluster-count", "points"]) map.setLayoutProperty(id, "visibility", on ? "none" : "visible");
@@ -277,8 +372,10 @@ function setMode(mode, move = true) {
   document.querySelectorAll("#modes button").forEach(el => {
     el.setAttribute("aria-pressed", String(el.dataset.mode === mode));
   });
-  document.getElementById("quick3d").textContent = on ? "平面にする" : "立体にする";
-  document.getElementById("note3d").hidden = !on;
+  $("quick3d").textContent = on ? "平面で見る" : "立体で見る";
+  $("note3d").hidden = !on;
+  $("hint2d").hidden = on;
+  closeCard();
   const url = new URL(location.href);
   on ? url.searchParams.set("view", "3d") : url.searchParams.delete("view");
   history.replaceState(history.state, "", url);
@@ -287,27 +384,61 @@ function setMode(mode, move = true) {
   if (move) map.easeTo({ pitch: on ? 55 : 0, bearing: on ? -15 : 0, duration: 900 });
 }
 
-// 狭い画面でのパネルの開け閉め（広い画面では常に出ている）
-function openPanel(open) {
-  document.getElementById("panel").classList.toggle("open", open);
-  const toggle = document.getElementById("toggle");
-  toggle.setAttribute("aria-expanded", String(open));
-  toggle.textContent = open ? "閉じて地図を見る" : "設定・絞り込み";
+// 狭い画面で、絞り込みと「載っている地域」を画面いっぱいに開く（広い画面では左の列に出ている）
+let opener = null;
+function openSheet(id, from) {
+  const sheet = $(id);
+  opener = from;
+  sheet.querySelectorAll("details").forEach(d => { d.open = true; });
+  sheet.classList.add("open");
+  sheet.scrollTop = 0;
+  sheet.querySelector("[data-close]").focus();
 }
+function closeSheet() {
+  const sheet = document.querySelector(".sheet.open");
+  if (!sheet) return;
+  sheet.classList.remove("open");
+  sheet.querySelectorAll("details").forEach(d => { d.open = false; });
+  if (opener) opener.focus();
+  opener = null;
+}
+document.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", () => openSheet(el.dataset.open, el)));
+document.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", closeSheet));
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (document.querySelector(".sheet.open")) closeSheet(); else closeCard();
+});
+phone.addEventListener("change", closeSheet);
 
-// 吹き出しが画面の端・上のボタン・下の凡例に掛かる時は、全体が見える所まで地図を動かす
-function showPopup(lngLat, html) {
-  const popup = new maplibregl.Popup({ maxWidth: "300px" }).setLngLat(lngLat).setHTML(html).addTo(map);
-  const r = popup.getElement().getBoundingClientRect(), box = map.getContainer().getBoundingClientRect();
-  const narrow = matchMedia("(max-width:640px),(max-height:480px)").matches;
-  const legend = document.getElementById("legend").getBoundingClientRect();
-  const left = narrow ? 8 : document.getElementById("panel").getBoundingClientRect().right + 8;
-  const right = box.right - 60, top = narrow ? 60 : 8;   // 右は拡大・縮小のボタンの分
-  const bottom = (legend.height ? legend.top : box.bottom) - 8;
-  const maxRight = r.width > right - left ? box.right - 8 : right;
-  const dx = r.left < left ? r.left - left : r.right > maxRight ? r.right - maxRight : 0;
-  const dy = r.top < top ? r.top - top : r.bottom > bottom ? r.bottom - bottom : 0;
-  if (dx || dy) map.panBy([dx, dy], { duration: 300 });
+/* 押した点・柱の説明。広い画面では地図の左下に、狭い画面では地図の下に出す */
+let ring = null;
+function closeCard() {
+  if ($("card").hidden) return;
+  $("card").hidden = true;
+  document.body.classList.remove("has-card");
+  if (ring) ring.remove();
+  ring = null;
+}
+function showCard(lngLat, title, when, rows, care) {
+  closeCard();
+  const card = $("card");
+  card.innerHTML = `<div class="card-top"><div><h2>${title}</h2><p class="when">${escapeHtml(when)}</p></div>` +
+    `<button type="button" class="close" aria-label="閉じる"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` +
+    `<dl>${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`).join("")}</dl>` +
+    `<p class="care">${care}</p>`;
+  card.querySelector(".close").addEventListener("click", closeCard);
+  card.hidden = false;
+  card.scrollTop = 0;
+  document.body.classList.add("has-card");
+  const el = document.createElement("div");
+  el.className = "ring";
+  ring = new maplibregl.Marker({ element: el }).setLngLat(lngLat).addTo(map);
+  // 狭い画面では地図の大きさが変わる。広い画面では、説明に隠れる所にある時だけ動かす
+  map.resize();
+  if (phone.matches) { map.easeTo({ center: lngLat, duration: 300 }); return; }
+  const at = map.project(lngLat), box = map.getContainer().getBoundingClientRect(), r = card.getBoundingClientRect();
+  const x = at.x + box.left, y = at.y + box.top;
+  if (x < r.right + 24 && y > r.top - 24) map.panBy([0, y - (r.top - 40)], { duration: 300 });
 }
 
 function buildControls(years) {
@@ -323,31 +454,27 @@ function buildControls(years) {
   document.querySelectorAll("#modes button").forEach(el => {
     el.addEventListener("click", () => setMode(el.dataset.mode));
   });
-  const spBox = document.getElementById("species");
-  for (const [key, label, color] of SPECIES) {
-    const l = document.createElement("label");
-    l.innerHTML = `<input type="checkbox" checked value="${key}">` +
-      `<span class="swatch" data-key="${key}" data-color="${color}" style="background:${color}"></span>${label}`;
-    l.querySelector("input").addEventListener("change", e => {
-      e.target.checked ? state.species.add(key) : state.species.delete(key);
-      applyFilter();
-    });
-    spBox.appendChild(l);
-  }
-  const caBox = document.getElementById("category");
-  for (const [key, label] of CATEGORY) {
-    const l = document.createElement("label");
-    l.innerHTML = `<input type="checkbox" checked value="${key}">${label}`;
-    l.querySelector("input").addEventListener("change", e => {
-      e.target.checked ? state.category.add(key) : state.category.delete(key);
-      applyFilter();
-    });
-    caBox.appendChild(l);
+  // 動物と記録の種類。件数は updateCounts が入れる
+  for (const [kind, list] of [["species", SPECIES], ["category", CATEGORY]]) {
+    for (const [key, label, color] of list) {
+      const l = document.createElement("label");
+      l.dataset.key = key;
+      l.innerHTML = `<input type="checkbox" checked value="${key}">` +
+        (color ? `<span class="swatch" data-key="${key}" data-color="${color}"></span>` : "") +
+        `<span class="name">${label}</span>` +
+        (color ? `<span class="bar"><i class="fill" data-key="${key}" data-color="${color}"></i></span>` : "") +
+        `<span class="num"></span>`;
+      l.querySelector("input").addEventListener("change", e => {
+        e.target.checked ? state[kind].add(key) : state[kind].delete(key);
+        applyFilter();
+      });
+      $(kind).appendChild(l);
+    }
   }
   const sel = document.getElementById("year");
   for (const y of years) {
     const o = document.createElement("option");
-    o.value = y; o.textContent = y + " 年";
+    o.value = y; o.textContent = y + "年";
     sel.appendChild(o);
   }
   sel.value = state.year;
@@ -363,33 +490,8 @@ function buildControls(years) {
     applyFilter();
   });
 
-  const jumps = document.getElementById("jumps");
-  // 収録している地域だけを回れるようにする（他県はデータが無く、白紙に見えるため）
-  for (const [label, center, zoom] of [
-    ["秋田県", [140.35, 39.72], 8.2],
-    ["京都府", [135.55, 35.30], 8.6],
-    ["石川県", [136.75, 36.75], 8.2],
-    ["山口県", [131.55, 34.20], 8.4],
-    ["山梨県", [138.60, 35.62], 8.8],
-    ["北海道", [142.20, 43.30], 6.8],
-    ["富士五湖", [138.76, 35.50], 12.4],
-    ["全国", NATION.center, NATION.zoom],
-  ]) {
-    const b = document.createElement("button");
-    b.textContent = label;
-    b.addEventListener("click", () => {
-      openPanel(false);
-      map.easeTo({ center, zoom, duration: 900 });
-    });
-    jumps.appendChild(b);
-  }
-
-  document.getElementById("toggle").addEventListener("click", () =>
-    openPanel(!document.getElementById("panel").classList.contains("open")));
-  document.getElementById("quick3d").addEventListener("click", () => {
-    openPanel(false);
-    setMode(state.mode === "3d" ? "2d" : "3d");
-  });
+  $("quick3d").addEventListener("click", () => setMode(state.mode === "3d" ? "2d" : "3d"));
+  $("sample3d").addEventListener("click", () => map.easeTo({ center: [138.76, 35.50], zoom: 12.6, pitch: 65, bearing: -20, duration: 900 }));
 }
 
 // 暗い背景（ダークモード・空中写真・衛星）で使う色。書いていない獣種は明るい背景と同じ
@@ -425,10 +527,10 @@ const hillshadePaint = () => ({
 
 // 地図・凡例・絞り込みの色をそろえて塗り直す（明るさか背景を変えた時）
 function applySpeciesColors() {
-  document.querySelectorAll("#species .swatch").forEach(el => {
+  document.querySelectorAll("#species [data-color]").forEach(el => {
     el.style.background = speciesColor(el.dataset.key, el.dataset.color);
   });
-  updateLegend();
+  if (!map) return;
   if (map.getLayer("points")) map.setPaintProperty("points", "circle-color", colorBySpecies());
   for (const id of ["columns", "pins"]) {
     if (map.getLayer(id)) map.setPaintProperty(id, "fill-extrusion-color", colorBySpecies());
@@ -440,6 +542,7 @@ function applyTheme() {
   document.querySelectorAll("#themes button").forEach(el => {
     el.setAttribute("aria-pressed", String(el.dataset.theme === chosen));
   });
+  if (!map) { applySpeciesColors(); return; }
   if (map.getLayer("bg")) map.setPaintProperty("bg", "background-color", isDark() ? "#141a22" : "#eef2f6");
   if (map.getLayer("base-" + state.base)) {
     for (const [k, v] of Object.entries(basePaint(state.base))) map.setPaintProperty("base-" + state.base, k, v);
@@ -458,13 +561,26 @@ document.querySelectorAll("#themes button").forEach(el => el.addEventListener("c
   applyTheme();
 }));
 
-map.on("load", async () => {
-  applyTheme();
-  setBase(state.base);
-
-  const data = await loading;
+// 件数・絞り込み・載っている地域は、地図を待たずに出す
+showSources();
+const ready = loading.then(data => {
   window.__all = data;
-  showFreshness();
+  const years = data.years || [...new Set(data.features.map(f => f.properties.d.slice(0, 4)))]
+    .filter(Boolean).sort().reverse();
+  // 初めは 1 年分だけを出す（年の初めは前の年）。「すべての年」に切り替えられる
+  state.year = data.year || years[0] || "";
+  state.loadedYear = data.year || null;
+  buildControls(years);
+  applyTheme();
+  applyFilter();
+});
+ready.catch(e => console.error(e));
+
+if (map) map.on("load", async () => {
+  applyTheme();
+  styled = true;
+  setBase(state.base);
+  await ready;
 
   map.addSource("sightings", {
     // 中身は applyFilter が入れる。全期間を先に入れると、まとめ直しが 2 回走って遅い
@@ -474,15 +590,15 @@ map.on("load", async () => {
   map.addLayer({
     id: "clusters", type: "circle", source: "sightings", filter: ["has", "point_count"],
     paint: {
-      "circle-color": ["step", ["get", "point_count"], "#d94848", 50, "#c22f2f", 300, "#991b1b"],
-      "circle-radius": ["step", ["get", "point_count"], 13, 50, 18, 300, 25],
-      "circle-opacity": 0.85,
-      "circle-stroke-width": 1.5, "circle-stroke-color": "#ffffff",
+      "circle-color": "#9f3030",
+      "circle-radius": ["step", ["get", "point_count"], 15, 10, 18, 100, 23, 1000, 30],
+      "circle-stroke-width": 2, "circle-stroke-color": "#ffffff",
     },
   });
   map.addLayer({
     id: "cluster-count", type: "symbol", source: "sightings", filter: ["has", "point_count"],
-    layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 12,
+    layout: { "text-field": ["number-format", ["get", "point_count"], { locale: "ja-JP" }],
+              "text-size": ["step", ["get", "point_count"], 14, 100, 15],
               "text-font": ["Noto Sans Regular"] },
     paint: { "text-color": "#ffffff" },
   });
@@ -522,30 +638,24 @@ map.on("load", async () => {
   }
   map.on("zoomend", updateColumns);
 
-  const years = data.years || [...new Set(data.features.map(f => f.properties.d.slice(0, 4)))]
-    .filter(Boolean).sort().reverse();
-  // 初めは 1 年分だけを出す（年の初めは前の年）。「すべて」に切り替えられる
-  state.year = data.year || years[0] || "";
-  state.loadedYear = data.year || null;
-  buildControls(years);
-  applyTheme();
   applyFilter();
   // 立体表示のリンクで開いた時、URL に傾きが入っていればそれを残す
   if (state.mode === "3d") setMode("3d", map.getPitch() === 0);
 
   const labelOf = (list, key) => (list.find(x => x[0] === key) || [null, key])[1];
+  const CARE = "公開された過去の記録です。外出の前には、自治体や警察の最新の発表を確かめてください。";
+  const swatch = key => `<span class="swatch" style="background:${speciesColor(key, SPECIES.find(s => s[0] === key)[2])}"></span>`;
+  const longDate = d => (d ? `${d.slice(0, 4)}年${dayOf(d)}` : "日付の記載なし");
 
   const showPoint = e => {
-    const p = e.features[0].properties;
-    const rows = [
-      ["日付", p.d], ["獣種", labelOf(SPECIES, p.s)], ["区分", labelOf(CATEGORY, p.c)],
-      ["場所", [p.p, p.m].filter(Boolean).join(" ")], ["頭数", p.n],
-    ].filter(([, v]) => v);
-    showPopup(p.lon === undefined ? e.features[0].geometry.coordinates : [p.lon, p.lat],
-      `<b>${p.d}</b>` +
-        rows.slice(1).map(([k, v]) => `${k}: ${escapeHtml(v)}<br>`).join("") +
-        (p.t ? `<div style="margin-top:4px;color:var(--sub)">${escapeHtml(p.t)}</div>` : "") +
-        (p.a ? `<div style="margin-top:6px;font-size:11px;color:var(--sub)">出典: ${escapeHtml(p.a)}</div>` : ""));
+    const p = e.features[0].properties, key = speciesKey(p.s);
+    showCard(p.lon === undefined ? e.features[0].geometry.coordinates : [p.lon, p.lat],
+      swatch(key) + escapeHtml(labelOf(SPECIES, key)),
+      `${longDate(p.d)}（${labelOf(CATEGORY, p.c)}）`,
+      [["場所", [p.p, p.m].filter(Boolean).join(" ")],
+       ["頭数", /^\d+$/.test(p.n) ? p.n + "頭" : p.n],
+       ["様子", p.t && p.t.length >= 90 ? p.t + "…" : p.t],   // 地図用のデータは 90 字で切ってある
+       ["公開元", p.a]], CARE);
   };
   map.on("click", "points", showPoint);
   map.on("click", "pins", showPoint);
@@ -557,21 +667,14 @@ map.on("load", async () => {
   map.on("click", "columns", e => {
     const c = columns.cells.get(e.features[0].properties.key);
     if (!c) return;
-    showPopup([lonOf(c.x), latOf(c.y)],
-      `<b>${c.total.toLocaleString("ja-JP")} 件</b>${escapeHtml([...c.prefs].join("・"))}<br>` +
-        SPECIES.filter(([k]) => c.species[k])
-          .map(([k, label]) => `${label}: ${c.species[k].toLocaleString("ja-JP")}<br>`).join("") +
-        `<div style="margin-top:4px;color:var(--sub)">出没日: ${c.from} 〜 ${c.to}</div>`);
+    showCard([lonOf(c.x), latOf(c.y)], `この付近に ${num(c.total)}件`, `${longDate(c.from)} 〜 ${longDate(c.to)}`,
+      [["場所", [...c.prefs].join("・")],
+       ...SPECIES.filter(([k]) => c.species[k]).map(([k, label]) => [label, num(c.species[k]) + "件"])], CARE);
   });
   for (const layer of ["points", "clusters", "columns", "pins"]) {
     map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
   }
-
-  document.getElementById("credit").innerHTML =
-    'データ出典: 秋田県・京都府・石川県・金沢市・山口県・東京都・岐阜県・山梨県・宮城県・札幌市・室蘭市・石狩市・上砂川町・森町・仙台市・柏崎市・長岡市・裾野市・白石市（CC BY ほか）。背景は地理院タイルと NASA EOSDIS GIBS。' +
-    '<a href="https://github.com/yasumorishima/japan-wildlife-sightings">リポジトリ</a>・' +
-    '<a href="THIRD-PARTY-NOTICES.txt">ライセンス表示</a>';
 });
 
 function escapeHtml(s) {
@@ -579,24 +682,34 @@ function escapeHtml(s) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-// 出典ごとの鮮度（build_map.py が summary.json から作る meta.json）。読めなくても地図は動かす
-async function showFreshness() {
-  const box = document.getElementById("fresh");
+// 収録しているが地図に点が出ない出典（場所が町名・地区名までで、座標が無い）
+const NO_POINT = /^(宮城県|金沢市)/;
+
+// 「載っている地域」。出典の一覧と最新の記録の日は、build_map.py が summary.json から作る meta.json から出す
+async function showSources() {
+  $("credit").innerHTML =
+    '<span id="places"></span>出典ごとの帰属表示と利用の条件は<a href="https://github.com/yasumorishima/japan-wildlife-sightings/blob/main/docs/licenses.md">データの出典とライセンス</a>にまとめています。' +
+    '背景は地理院タイルと NASA EOSDIS GIBS です。<br>' +
+    '<a href="https://github.com/yasumorishima/japan-wildlife-sightings">この地図の作り方とデータ（GitHub）</a><br>' +
+    '<a href="THIRD-PARTY-NOTICES.txt">使っているソフトのライセンス</a>';
   try {
-    const res = await fetch("data/meta.json");
-    if (!res.ok) throw new Error(res.status);
-    const meta = await res.json();
-    const tag = s => s.status === "frozen" ? `<span class="tag frozen">凍結（${s.since} 時点）</span>`
-      : s.status === "stale" ? `<span class="tag stale">取得できず据え置き${s.since ? `（${s.since}〜）` : ""}</span>`
-      : `<span class="tag ok">更新済み</span>`;
-    const esc = t => String(t).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-    const rows = meta.sources.map(s =>
-      `<li><span>${esc(s.label)}<br><small>最新の記録 ${esc(s.latest || "—")}</small></span>${tag(s)}</li>`).join("");
-    const stale = meta.sources.filter(s => s.status !== "ok").length;
-    box.innerHTML = `データ作成: ${esc(meta.generated_at.replace("T", " "))}` +
-      (stale ? `（古いままの出典 ${stale}）` : "") +
-      `<details><summary>出典ごとの最新の記録</summary><ul>${rows}</ul></details>`;
+    const [meta, data] = await Promise.all([getJson("data/meta.json"), loading]);
+    const year = data.year || meta.generated_at.slice(0, 4);
+    const on = meta.sources.filter(s => !NO_POINT.test(s.label)).sort((a, b) => (b.latest || "").localeCompare(a.latest || ""));
+    const now = on.filter(s => (s.latest || "") >= year), old = on.filter(s => (s.latest || "") < year);
+    const note = s => s.status === "stale" ? `<small>${s.since ? dayOf(s.since) + "から" : "いま"}、新しい記録を取り込めていません</small>`
+      : s.status === "frozen" ? "<small>更新を止めています</small>" : "";
+    const when = (s, full) => !s.latest ? "—" : full ? dayOf(s.latest) : `${s.latest.slice(0, 4)}年${+s.latest.slice(5, 7)}月`;
+    const list = (rows, full) => `<ul class="list">${rows.map(s =>
+      `<li><span>${escapeHtml(s.label)}${note(s)}</span><span class="num">${when(s, full)}</span></li>`).join("")}</ul>`;
+    $("areas").innerHTML = `<h3>${year}年の記録がある ${now.length}か所</h3><p>右は、いちばん新しい記録の日です。</p>${list(now, true)}` +
+      (old.length ? `<h3 style="margin-top:18px">${year}年の記録がない ${old.length}か所</h3><p>「いつの記録」で前の年を選ぶと出ます。</p>${list(old, false)}` : "");
+    const places = [...new Set(meta.sources.map(s => s.label.replace(/（.*/, "")))];
+    $("places").textContent = `データの出典は、${places.join("・")}です（CC BY ほか）。`;
+    $("area-note").textContent = `${year}年は${now.length}か所`;
+    const [d, h] = meta.generated_at.split("T");
+    $("made").textContent = `${d.slice(0, 4)}年${dayOf(d)} ${h.replace(/^0/, "")}に集めたデータです。`;
   } catch (e) {
-    box.textContent = "鮮度の情報を読み込めませんでした";
+    $("areas").textContent = "一覧を読み込めませんでした";
   }
 }
