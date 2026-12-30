@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T12:02:59.575641+09:00",
+  "generated_at": "2026-12-30T10:24:54.011106+09:00",
   "records_published": 56812,
   "sources": [
     {
@@ -28,7 +28,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "kyoto-bear",
@@ -54,7 +54,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "niigata-bear",
@@ -83,7 +83,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "gunma-bear",
@@ -112,7 +112,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "saitama-bear",
@@ -141,7 +141,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "yamagata-kemonote",
@@ -171,7 +171,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "ishikawa-bear",
@@ -196,7 +196,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "miyagi-bear",
@@ -223,7 +223,7 @@
       "unparsed": {
         "date": 3
       },
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "shizuoka-bear-r7",
@@ -248,7 +248,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "shizuoka-bear-r8",
@@ -273,7 +273,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "noboribetsu-bear",
@@ -302,7 +302,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "muroran-bear",
@@ -331,7 +331,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "toyama-kumappu",
@@ -360,7 +360,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "mie-bear",
@@ -389,7 +389,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "okaya-bear",
@@ -423,7 +423,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "fukushima-bear",
@@ -452,7 +452,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "niigata-bear-2017-2024",
@@ -481,7 +481,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "ishikari-higuma",
@@ -512,7 +512,7 @@
       "unparsed": {
         "date": 1
       },
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "nagano-bear-pdf",
@@ -814,7 +814,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "yamanashi-bear-pdf",
@@ -962,7 +962,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "yamanashi-bear-ckan",
@@ -1023,7 +1023,7 @@
       "unparsed": {
         "coords_out_of_range": 3
       },
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "kamisunagawa-higuma",
@@ -1062,7 +1062,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "yamaguchi-bear",
@@ -1111,7 +1111,7 @@
         "coords_out_of_range": 264,
         "date": 1
       },
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "sapporo-higuma",
@@ -1180,7 +1180,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "ishikawa-bear-ckan",
@@ -1341,7 +1341,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "fukuoka-choju",
@@ -1375,7 +1375,7 @@
       "unparsed": {
         "coords_out_of_range": 1
       },
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "aizuwakamatsu-choju",
@@ -1408,7 +1408,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "tsuru-bear",
@@ -1416,28 +1416,17 @@
       "adapter": "arcgis",
       "license": "unknown",
       "redistribute": false,
-      "records": 83,
-      "with_coords": 83,
-      "with_date": 81,
-      "date_min": "2023-04-05",
-      "date_max": "2026-12-16",
-      "species": [
-        "tsukinowaguma"
-      ],
-      "fetched_rows": 83,
+      "error": "HTTPError: 503 Server Error: Service Unavailable for url: https://services8.arcgis.com/dwwLA5QaLYDb0O08/arcgis/rest/services/%E3%83%92%E3%82%B0%E3%83%9E%E5%87%BA%E6%B2%A1%E3%83%BB%E7%9B%AE%E6%92%83%E6%83%85%E5%A0%B1%E5%A0%B1%E5%91%8A_%E9%96%B2%E8%A6%A7%E7%94%A8/FeatureServer/0/query?where=1%3D1&outFields=%2A&returnGeometry=true&outSR=4326&f=json&resultOffset=0&resultRecordCount=1000",
       "fetched_urls": [
         {
           "url": "https://services8.arcgis.com/dwwLA5QaLYDb0O08/arcgis/rest/services/ヒグマ出没・目撃情報報告_閲覧用/FeatureServer/0",
-          "last_modified": "Thu, 17 Dec 2026 01:28:54 GMT"
-        },
-        {
-          "url": "https://services8.arcgis.com/dwwLA5QaLYDb0O08/arcgis/rest/services/ヒグマ出没・目撃情報報告_閲覧用/FeatureServer/0/query",
           "last_modified": "Thu, 17 Dec 2026 01:28:54 GMT"
         }
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-29T12:00:16+09:00",
+      "failing_since": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "tokyo-bear",
@@ -1466,7 +1455,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "sendai-bear",
@@ -1474,7 +1463,7 @@
       "adapter": "csv",
       "license": "CC-BY",
       "redistribute": true,
-      "error": "ConnectTimeout: HTTPSConnectionPool(host='www2.wagmap.jp', port=443): Max retries exceeded with url: /sendaicity/sendaicity/opendatafile/map_331/CSV/opendata_20123.csv (Caused by ConnectTimeoutError(<HTTPSConnection(host='www2.wagmap.jp', port=443) at 0x7f0a0df34790>, 'Connection to www2.wagmap.jp timed out. (connect timeout=60)'))",
+      "error": "ConnectTimeout: HTTPSConnectionPool(host='www2.wagmap.jp', port=443): Max retries exceeded with url: /sendaicity/sendaicity/opendatafile/map_331/CSV/opendata_20123.csv (Caused by ConnectTimeoutError(<HTTPSConnection(host='www2.wagmap.jp', port=443) at 0x7f858c977a90>, 'Connection to www2.wagmap.jp timed out. (connect timeout=60)'))",
       "fetched_urls": [],
       "dropped": {},
       "unparsed": {},
@@ -1519,7 +1508,7 @@
         "missing_occurred_at": 2
       },
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "nagaoka-bear",
@@ -1550,7 +1539,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "mori-higuma",
@@ -1662,7 +1651,7 @@
       "unparsed": {
         "date": 2
       },
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "susono-bear",
@@ -1691,7 +1680,7 @@
         "hidden_by_config": 2
       },
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     },
     {
       "id": "shiroishi-monkey",
@@ -1717,7 +1706,7 @@
       ],
       "dropped": {},
       "unparsed": {},
-      "last_success_at": "2026-12-29T12:00:16+09:00"
+      "last_success_at": "2026-12-30T10:21:47+09:00"
     }
   ]
 }
