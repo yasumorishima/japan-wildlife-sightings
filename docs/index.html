@@ -117,7 +117,8 @@
   .maplibregl-ctrl-group button+button{border-top:1px solid var(--line)}
   .maplibregl-ctrl-group .maplibregl-ctrl-icon,.maplibregl-ctrl-attrib-button{filter:var(--icon)}
   .maplibregl-ctrl.maplibregl-ctrl-attrib,.maplibregl-ctrl.maplibregl-ctrl-scale{background-color:var(--panel);color:var(--ink);border-color:var(--sub)}
-  .maplibregl-ctrl-attrib button{min-height:0;padding:0;border:0}
+  .maplibregl-ctrl-attrib button,summary.maplibregl-ctrl-attrib-button{min-height:0;padding:0;border:0}
+  summary.maplibregl-ctrl-attrib-button::after{display:none}
   .maplibregl-ctrl-attrib a{color:var(--sub)}
 
   /* 狭い画面：上に説明、中に地図、下に動物。絞り込みと「載っている地域」は画面いっぱいに開く */
